@@ -15,7 +15,11 @@ import { useAladin } from "./Aladin";
 import { useGlobalDataContext } from "./GlobalData";
 import { getTourPois } from "@/services/api/tours";
 import { useRouter } from "@/lib/i18n/navigation";
-import { isAtLocation } from "@/lib/aladin/helpers";
+import {
+  isAtLocation,
+  overlayProperties,
+  overrideHiPSProperties,
+} from "@/lib/aladin/helpers";
 import { adjustPositionForScreen, panAndZoom } from "@/lib/aladin/animation";
 import { addCat } from "@/components/organisms/Catalogs/utilities";
 
@@ -143,7 +147,10 @@ export const TourProvider: FC<PropsWithChildren<TourProviderProps>> = ({
           const existing = aladin.getOverlayImageLayer(id);
 
           if (!existing) {
-            const hips = A.HiPS(path, { ...survey, opacity });
+            const hips = overrideHiPSProperties(
+              A.HiPS(path, { ...survey, opacity }),
+              overlayProperties(path)
+            );
 
             // it seems the opacity option during creation does not work
             hips.setOpacity(opacity);

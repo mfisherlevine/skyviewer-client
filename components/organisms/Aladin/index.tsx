@@ -15,16 +15,20 @@ import {
 import { useLocalStorage, useOnClickOutside } from "usehooks-ts";
 import staticAladinOptions from "@/fixtures/defaultAladinOptions";
 import { clientInitialPosition } from "@/lib/helpers";
-import { forceHiPSMinOrder, tameWheelZoom } from "@/lib/aladin/helpers";
+import {
+  overlayProperties,
+  overrideHiPSProperties,
+  tameWheelZoom,
+} from "@/lib/aladin/helpers";
 import { SurveyLayer } from "@/lib/schema/survey";
 import AladinContext, { defaultValue } from "@/contexts/Aladin";
 import { useGlobalDataContext } from "@/contexts/GlobalData";
 import styles from "./styles.module.css";
 
 // Rubin HiPS only contain tiles for orders 3 and above (plus an order-3 Allsky
-// preview), but their properties files do not declare hips_order_min. Without
-// it, Aladin requests the non-existent order 0-2 tiles once zoomed out far
-// enough and the imagery vanishes; declaring the minimum order makes Aladin
+// preview), but some of their properties files do not declare hips_order_min.
+// Without it, Aladin requests the non-existent order 0-2 tiles once zoomed out
+// far enough and the imagery vanishes; declaring the minimum order makes Aladin
 // fall back to the Allsky preview instead, so the covered sky stays visible at
 // any zoom level.
 const HIPS_MIN_ORDER = 3;
@@ -126,7 +130,10 @@ export const Aladin: FunctionComponent<PropsWithChildren<AladinProps>> = ({
             // preview's uncovered cells are opaque black (no alpha channel),
             // which is invisible against the black sky for the base but would
             // black out everything beneath an overlay.
-            return isBase ? forceHiPSMinOrder(hips, HIPS_MIN_ORDER) : hips;
+            return overrideHiPSProperties(hips, {
+              ...overlayProperties(path),
+              ...(isBase && { hips_order_min: HIPS_MIN_ORDER }),
+            });
           };
 
           const instance = global.aladin(node, {

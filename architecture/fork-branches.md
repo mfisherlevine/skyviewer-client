@@ -53,7 +53,7 @@ branches, superseded by `main`; they are not upstream-relevant.)
    entry cap holds across short worker lifetimes.
 
 Upstream data-side fixes that would obsolete parts of this (worth pushing
-for): add `hips_order_min = 3` to the HiPS `properties` files, and serve
+for): give each HiPS a `creator_did` of its own, and serve
 tiles with `cache-control: private, max-age=31536000`.
 
 ## The December 2026 upgrade (`craft5-next-upgrade`)

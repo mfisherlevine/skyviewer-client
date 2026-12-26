@@ -64,8 +64,8 @@ are recoverable from the deployed site's JS chunks if lost.
 - **aladin-lite quirks are the heart of this codebase.** Read
   `architecture/aladin-and-hips.md` before touching anything in
   `components/organisms/Aladin`, `lib/aladin/`, or zoom/tile behavior. The
-  short version: the Rubin HiPS have no order 0–2 tiles and their `properties`
-  files omit `hips_order_min`; aladin loads tiles via `HtmlImageElement` (not
+  short version: the Rubin HiPS have no order 0–2 tiles, and some of their
+  `properties` files omit `hips_order_min` or share a `creator_did`; aladin loads tiles via `HtmlImageElement` (not
   fetch); the Allsky previews have no alpha channel; and several aladin
   options get silently clobbered by its properties parser.
 - The CMS schema can be ahead of or behind this code. Unknown GraphQL fields
