@@ -10,6 +10,7 @@ const jiti = createJiti(__filename);
 
 const { env } = await jiti.import("./env");
 const headers = await jiti.import("./config/headers", { default: true });
+const redirects = await jiti.import("./config/redirects", { default: true });
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -25,6 +26,7 @@ const nextConfig = {
     qualities: [75, 90],
   },
   headers,
+  redirects,
   cacheMaxMemorySize: 0,
   // these two keep `next dev` from writing an AGENTS.md; CLAUDE.md is ours
   agentRules: false,
