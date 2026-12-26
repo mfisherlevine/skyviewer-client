@@ -6,6 +6,7 @@ import {
   PropsWithChildren,
   ReactNode,
   RefCallback,
+  RefObject,
   useCallback,
   useMemo,
   useRef,
@@ -80,7 +81,7 @@ export const Aladin: FunctionComponent<PropsWithChildren<AladinProps>> = ({
     setFocus(false);
   };
 
-  useOnClickOutside(ref, onBlur);
+  useOnClickOutside(ref as RefObject<HTMLDivElement>, onBlur);
 
   const onMounted = useCallback<RefCallback<HTMLDivElement>>((node) => {
     if (node) {

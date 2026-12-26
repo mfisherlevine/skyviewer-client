@@ -6,9 +6,8 @@ import EmbeddedExplorer from "@/components/organisms/Embedded";
 import CurrentPositionPopover from "@/components/organisms/CurrentPositionPopover";
 import { getEmbedPage } from "@/services/api/embed";
 
-const EmbeddedPage: FunctionComponent<RootProps> = async ({
-  params: { locale },
-}) => {
+const EmbeddedPage: FunctionComponent<RootProps> = async ({ params }) => {
+  const { locale } = await params;
   setRequestLocale(locale);
   const data = await getEmbedPage(locale);
 

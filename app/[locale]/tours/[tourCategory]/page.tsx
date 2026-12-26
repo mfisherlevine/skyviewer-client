@@ -7,9 +7,9 @@ import ToursList from "@/components/organisms/ToursList";
 import { getGuidedExperiences } from "@/services/api/guidedExperiences";
 import { getTours } from "@/services/api/tours";
 
-const TourCategoryPage: FC<TourCategoryProps> = async ({
-  params: { locale, tourCategory },
-}) => {
+const TourCategoryPage: FC<TourCategoryProps> = async ({ params }) => {
+  const { locale, tourCategory } = await params;
+
   setRequestLocale(locale);
 
   const guidedExperienceEntries = await getGuidedExperiences();

@@ -9,28 +9,28 @@ const previewSession = () => {
   };
   const tokenCookie = "previewToken";
 
-  const draft = () => {
+  const draft = async () => {
     try {
-      return draftMode().isEnabled;
+      return (await draftMode()).isEnabled;
     } catch {
       return false;
     }
   };
 
-  const start = ({ previewToken }: { previewToken?: string }) => {
-    draftMode().enable();
+  const start = async ({ previewToken }: { previewToken?: string }) => {
+    (await draftMode()).enable();
 
     if (previewToken) {
-      cookies().set(tokenCookie, previewToken, cookieSettings);
+      (await cookies()).set(tokenCookie, previewToken, cookieSettings);
     }
   };
-  const end = () => {
-    draftMode().disable();
-    cookies().delete(tokenCookie);
+  const end = async () => {
+    (await draftMode()).disable();
+    (await cookies()).delete(tokenCookie);
   };
-  const token = () => {
-    if (draft()) {
-      return cookies().get(tokenCookie)?.value;
+  const token = async () => {
+    if (await draft()) {
+      return (await cookies()).get(tokenCookie)?.value;
     }
   };
 

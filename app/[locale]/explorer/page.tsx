@@ -9,7 +9,8 @@ import CurrentPositionPopover from "@/components/organisms/CurrentPositionPopove
 import AladinMenu from "@/components/organisms/AladinMenu";
 import DisplayMenu from "@/components/organisms/AladinMenu/Display";
 
-const ExplorerPage: FC<RootProps> = async ({ params: { locale } }) => {
+const ExplorerPage: FC<RootProps> = async ({ params }) => {
+  const { locale } = await params;
   setRequestLocale(locale);
   const data = await getExplorerPage(locale);
 

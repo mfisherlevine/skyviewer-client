@@ -18,13 +18,14 @@ const CONTENT_TYPES: Record<string, string> = {
  */
 export async function GET(
   _req: NextRequest,
-  { params }: { params: { path: string[] } }
+  { params }: { params: Promise<{ path: string[] }> }
 ) {
   if (!env.HIPS_DATA_DIR) {
     return new NextResponse(null, { status: 404 });
   }
 
-  const relative = normalize(params.path.filter(Boolean).join("/"));
+  const { path } = await params;
+  const relative = normalize(path.filter(Boolean).join("/"));
   if (relative.startsWith("..") || isAbsolute(relative)) {
     return new NextResponse(null, { status: 404 });
   }

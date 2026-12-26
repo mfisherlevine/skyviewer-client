@@ -56,7 +56,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     return new NextResponse("Invalid uri", { status: 422 });
   }
 
-  previewSession().start({ previewToken });
+  await previewSession().start({ previewToken });
 
   const segments: Array<String> = [""];
 

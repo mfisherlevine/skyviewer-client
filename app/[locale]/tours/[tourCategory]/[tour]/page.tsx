@@ -5,7 +5,7 @@ import { getTourMetadata } from "@/services/api/tours";
 import TourLanding from "@/components/pages/TourLanding";
 
 const TourLandingPage: FunctionComponent<TourProps> = async ({ params }) => {
-  const { locale, tour } = params;
+  const { locale, tour } = await params;
 
   setRequestLocale(locale);
   const data = await getTourMetadata({ slug: tour });

@@ -4,8 +4,9 @@ import { fallbackLng } from "@/lib/i18n/settings";
 import { getEmbedPage } from "@/services/api/embed";
 
 export const generateMetadata = async ({
-  params: { locale = fallbackLng },
+  params,
 }: RootProps): Promise<Metadata> => {
+  const { locale = fallbackLng } = await params;
   const data = await getEmbedPage(locale);
 
   return {

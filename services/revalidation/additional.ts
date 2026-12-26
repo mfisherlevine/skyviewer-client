@@ -2,6 +2,9 @@
 import { revalidateTag } from "next/cache";
 import tags from "@/services/api/tags";
 
+// editors expect the next visit to show their change, not a stale copy
+const EXPIRE_NOW = { expire: 0 };
+
 type Revalidator = (props: {
   parts: Array<string>;
   tagCollection: Set<string>;
@@ -12,7 +15,7 @@ const revalidateGalleries: Revalidator = ({ parts, tagCollection }) => {
 
   if (slug) {
     tagCollection.add(slug);
-    revalidateTag(slug);
+    revalidateTag(slug, EXPIRE_NOW);
   }
 };
 
@@ -29,13 +32,13 @@ const additionalRevalidations: Revalidator = ({ parts, tagCollection }) => {
 
     if (tag) {
       tagCollection.add(tag);
-      revalidateTag(tag);
+      revalidateTag(tag, EXPIRE_NOW);
     }
 
     revalidator && revalidator({ parts, tagCollection });
 
     tagCollection.add(tags.globals);
-    revalidateTag(tags.globals);
+    revalidateTag(tags.globals, EXPIRE_NOW);
   }
 };
 

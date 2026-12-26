@@ -7,7 +7,9 @@ import { getToursPaths } from "@/services/api/tours/paths";
 
 export const generateStaticParams = async ({
   params: { locale },
-}: TourProps) => {
+}: {
+  params: RootParams;
+}) => {
   const tours = await getToursPaths({ locale });
 
   return tours?.map(({ slug }) => {
@@ -16,8 +18,9 @@ export const generateStaticParams = async ({
 };
 
 export async function generateMetadata({
-  params: { tour },
+  params,
 }: TourProps): Promise<Metadata> {
+  const { tour } = await params;
   const data = await getTourMetadata({ slug: tour });
 
   if (!data) {

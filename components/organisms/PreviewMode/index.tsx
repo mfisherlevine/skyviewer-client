@@ -5,8 +5,8 @@ import DisablePreviewMode from "./Disable";
 import RevalidateCurrentPath from "./Revalidate";
 import { env } from "@/env";
 
-const PreviewMode: FC = () => {
-  const { isEnabled } = draftMode();
+const PreviewMode: FC = async () => {
+  const { isEnabled } = await draftMode();
 
   if (!isEnabled) return null;
 

@@ -4,7 +4,8 @@ import { setRequestLocale } from "next-intl/server";
 import { getGuidedExperiences } from "@/services/api/guidedExperiences";
 import GuidedExperiencesPage from "@/components/pages/GuidedExperiences";
 
-const GuidedExperiences: FC<RootProps> = async ({ params: { locale } }) => {
+const GuidedExperiences: FC<RootProps> = async ({ params }) => {
+  const { locale } = await params;
   setRequestLocale(locale);
   const data = await getGuidedExperiences();
 

@@ -24,7 +24,7 @@ const SeekBar: FC<SeekBarProps> = ({ className, defaultDuration = 0 }) => {
   } = useAudioPlayerContext();
   const [wasPlaying, setWasPlaying] = useState(false);
   const [pos, setPos] = useState(0);
-  const frameRef = useRef<number>();
+  const frameRef = useRef<number>(undefined);
 
   const durationToUse = duration > 0 ? duration : defaultDuration;
   const step = 0.25;

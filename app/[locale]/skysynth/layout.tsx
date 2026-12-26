@@ -1,19 +1,13 @@
 import { FunctionComponent, PropsWithChildren } from "react";
 import { Metadata } from "next";
-import { fallbackLng } from "@/lib/i18n/settings";
 
-export function generateMetadata({
-  params: { locale = fallbackLng },
-}: RootProps): Metadata {
+export function generateMetadata(): Metadata {
   return {
     title: "Listen",
   };
 }
 
-const ListenerLayout: FunctionComponent<PropsWithChildren<RootProps>> = ({
-  params: { locale },
-  children,
-}) => {
+const ListenerLayout: FunctionComponent<PropsWithChildren> = ({ children }) => {
   return <>{children}</>;
 };
 

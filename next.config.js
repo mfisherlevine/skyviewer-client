@@ -21,10 +21,11 @@ const nextConfig = {
       },
     ],
     minimumCacheTTL: env.NEXT_IMAGE_MINIMUM_CACHE_TTL,
+    // 75 is the default, 90 is for tour backdrops; any other is refused
+    qualities: [75, 90],
   },
   headers,
   cacheMaxMemorySize: 0,
-  swcMinify: true,
   compiler: {
     // Enables the styled-components SWC transform
     styledComponents: {
@@ -32,7 +33,7 @@ const nextConfig = {
     },
   },
   sassOptions: {
-    includePaths: [
+    loadPaths: [
       join(__dirname, "node_modules"),
       join(__dirname, "styles"),
       join(__dirname, "components"),

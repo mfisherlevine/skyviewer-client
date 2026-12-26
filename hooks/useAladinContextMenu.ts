@@ -12,9 +12,9 @@ const useAladinContextMenu = ({
   onOpen: (onOpenProps: { x: number; y: number }) => void;
   onClose: () => void;
 }) => {
-  const longPressStart = useRef<{ x: number; y: number }>();
-  const timerRef = useRef<NodeJS.Timeout>();
-  const isLongPress = useRef<boolean>();
+  const longPressStart = useRef<{ x: number; y: number }>(undefined);
+  const timerRef = useRef<NodeJS.Timeout>(undefined);
+  const isLongPress = useRef<boolean>(undefined);
   const { isLoading } = useAladin({
     callbacks: {
       onRightClickMove: () => undefined,

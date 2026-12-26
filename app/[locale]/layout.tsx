@@ -18,6 +18,10 @@ import { getGlobalData } from "@/services/api/global";
 import PreviewMode from "@/components/organisms/PreviewMode";
 import { GlobalDataProvider } from "@/contexts/GlobalData";
 
+// Next 15 stopped caching fetches by default. CMS answers are kept until
+// /api/revalidate expires them, or every tour view would query the CMS again.
+export const fetchCache = "default-cache";
+
 export const generateStaticParams = () => {
   return languages.map((locale) => {
     return { locale };
@@ -25,8 +29,9 @@ export const generateStaticParams = () => {
 };
 
 export async function generateMetadata({
-  params: { locale = fallbackLng },
+  params,
 }: RootProps): Promise<Metadata> {
+  const { locale = fallbackLng } = await params;
   const globals = await getGlobalData({ locale });
   const { t } = await serverTranslation(locale, "translation");
   const title = globals?.siteTitle || t("title");
@@ -58,10 +63,12 @@ export const generateViewport = (): Viewport => {
   return { themeColor: "#000000" };
 };
 
-const RootLayout: FunctionComponent<PropsWithChildren<RootProps>> = ({
+const RootLayout: FunctionComponent<PropsWithChildren<RootProps>> = async ({
   children,
-  params: { locale = fallbackLng },
+  params,
 }) => {
+  const { locale = fallbackLng } = await params;
+
   if (!hasLocale(routing.locales, locale)) {
     notFound();
   }

@@ -22,7 +22,7 @@ const queryAPI: APIClient = async ({
   fetchOptions: inputFetchOptions,
   previewToken,
 }) => {
-  const token = previewToken || previewSession().token();
+  const token = previewToken || (await previewSession().token());
   const params = new URLSearchParams({});
 
   if (token) {

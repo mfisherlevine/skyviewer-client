@@ -32,7 +32,7 @@ type TourMetadataProps = NonNullable<
 type TourLandingProps = TourMetadataProps & TourProps;
 
 const TourLanding: FC<TourLandingProps> = async ({
-  params: { tourCategory, locale },
+  params,
   title,
   slug,
   complexity,
@@ -44,6 +44,7 @@ const TourLanding: FC<TourLandingProps> = async ({
     additional,
   },
 }) => {
+  const { tourCategory, locale } = await params;
   const { t } = await useTranslation();
   const {
     props: { srcSet },

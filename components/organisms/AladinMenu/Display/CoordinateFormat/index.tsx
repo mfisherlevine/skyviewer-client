@@ -11,7 +11,7 @@ import styles from "./styles.module.css";
 
 const CoordinateFormat: FC = () => {
   const [frame, setFrame] = useState<CooFrame>();
-  const example = useRef<Coo>();
+  const example = useRef<Coo>(undefined);
   const { t } = useTranslation();
 
   const { aladin, isLoading, saveOptions } = useAladin({

@@ -6,8 +6,10 @@ import { getTour } from "@/services/api/tours";
 import TourIntro from "@/components/pages/TourIntro";
 
 const TourIntroPage: FunctionComponent<WithSearchParams<TourProps>> = async ({
-  params: { tour, locale },
+  params,
 }) => {
+  const { tour, locale } = await params;
+
   setRequestLocale(locale);
   const data = await getTour({ slug: tour });
 
