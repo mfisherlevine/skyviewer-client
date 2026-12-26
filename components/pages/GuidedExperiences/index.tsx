@@ -38,7 +38,9 @@ const GuidedExperiences: FC<GuidedExperiencesProps> = async ({
         </Center>
         <div className={styles.cardGrid}>
           {experiences.map(({ id, title, tourCategory, previewImage }) => {
-            const { width, height } = previewImage;
+            const { width, height, url } = previewImage;
+            // Next no longer converts TIFFs, and most browsers can't show them
+            const isTiff = url.directUrlOriginal.includes("image%2Ftiff");
 
             return (
               <GuidedExperienceCard
@@ -48,7 +50,7 @@ const GuidedExperiences: FC<GuidedExperiencesProps> = async ({
                   width,
                   height,
                   alt: assetAlt(previewImage.additional),
-                  src: previewImage.url.directUrlOriginal,
+                  src: isTiff ? url.directUrlPreview : url.directUrlOriginal,
                   priority: true,
                 }}
               />
