@@ -18,6 +18,11 @@ import { getGlobalData } from "@/services/api/global";
 import PreviewMode from "@/components/organisms/PreviewMode";
 import { GlobalDataProvider } from "@/contexts/GlobalData";
 
+// Refuse unknown paths instead of rendering each one and keeping the result.
+// Unknown tours and categories come here, and so does /robots.txt, as a locale:
+// the proxy leaves paths with a dot alone.
+export const dynamicParams = false;
+
 export const generateStaticParams = () => {
   return languages.map((locale) => {
     return { locale };

@@ -6,6 +6,20 @@ import GuidedExperienceLanding from "@/components/templates/GuidedExperienceLand
 import ToursList from "@/components/organisms/ToursList";
 import { getGuidedExperiences } from "@/services/api/guidedExperiences";
 import { getTours } from "@/services/api/tours";
+import { getToursPaths } from "@/services/api/tours/paths";
+
+export const generateStaticParams = async ({
+  params: { locale },
+}: {
+  params: RootParams;
+}) => {
+  const tours = await getToursPaths({ locale });
+  const categories = new Set(tours.map(({ tourCategory }) => tourCategory));
+
+  return Array.from(categories, (tourCategory) => {
+    return { tourCategory };
+  });
+};
 
 const TourCategoryPage: FC<TourCategoryProps> = async ({ params }) => {
   const { locale, tourCategory } = await params;
