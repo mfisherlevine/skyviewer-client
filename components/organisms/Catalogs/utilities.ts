@@ -16,7 +16,7 @@ const BASE_MARKER_SIZE = 30;
 const BASE_MARKER_SIZE_DEG = 0.005;
 
 export async function getMarkerShape(
-  shapeSource: string,
+  shapeSource: string
 ): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const newShape = new Image();
@@ -49,7 +49,7 @@ function loadCustomShapes() {
     customShapeImages = Promise.all(
       shapes.map(async (shape) => {
         images[shape] = await getMarkerShape(CUSTOM_SHAPES[shape]);
-      }),
+      })
     ).then(() => images);
   }
 
@@ -74,14 +74,14 @@ function scaleImage(image: HTMLImageElement, factor: number) {
 // Aladin calls this once per source as it is added.
 export function shapeResolver(
   images: Record<RubinCatalog, HTMLImageElement>,
-  fallback: Catalog["title"],
+  fallback: Catalog["title"]
 ): CatalogSourceShapeFactory {
   return (source) => {
     const shape: Catalog["title"] = source.data?.markerShape ?? fallback;
 
     return scaleImage(
       images[shape] ?? images[fallback],
-      Number(source.data?.markerSizeFactor) || 1,
+      Number(source.data?.markerSizeFactor) || 1
     );
   };
 }
@@ -93,7 +93,7 @@ export function shapeResolver(
  */
 export function skyScaledShapeResolver(
   images: Record<RubinCatalog, HTMLImageElement>,
-  fallback: Catalog["title"],
+  fallback: Catalog["title"]
 ): CatalogSourceShapeFn {
   return (source, renderingContext, viewParams) => {
     const shape: Catalog["title"] = source.data?.markerShape ?? fallback;
@@ -109,16 +109,12 @@ export function skyScaledShapeResolver(
       source.x - width / 2,
       source.y - height / 2,
       width,
-      height,
+      height
     );
   };
 }
 
-export async function addCat(
-  A: A,
-  aladin: Aladin,
-  cat: Catalog,
-) {
+export async function addCat(A: A, aladin: Aladin, cat: Catalog) {
   const { path: url, title, isHipsCatalog, scaleWithSky } = cat;
   const customShapes = await loadCustomShapes();
   const options = {
@@ -142,6 +138,6 @@ export const addCats = (A: A, aladin: Aladin, catalogs: Array<Catalog>) => {
   return Promise.all(
     catalogs.map((cat) => {
       return addCat(A, aladin, cat);
-    }),
+    })
   );
 };

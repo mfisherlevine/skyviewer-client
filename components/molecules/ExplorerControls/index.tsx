@@ -9,7 +9,7 @@ import Search from "./Search";
 import ViewScale from "./ViewScale";
 import EarthScale from "./EarthScale";
 import AladinOverlay from "@/components/atomic/AladinOverlay";
-import DestinationPicker from "@/components/molecules/DestinationPicker"
+import DestinationPicker from "@/components/molecules/DestinationPicker";
 import useAladinKeyboardControls from "@/hooks/useAladinKeyboardControls";
 import styles from "./styles.module.css";
 
@@ -18,10 +18,7 @@ interface ExplorerControlsProps {
   target: string;
 }
 
-const ExplorerControls: FC<ExplorerControlsProps> = ({
-  surveys,
-  target,
-}) => {
+const ExplorerControls: FC<ExplorerControlsProps> = ({ surveys, target }) => {
   useAladinKeyboardControls();
 
   return (
@@ -42,11 +39,7 @@ const ExplorerControls: FC<ExplorerControlsProps> = ({
           <Zoom />
         </ControlStack>
         <ControlStack position="bottom left">
-          <ContextualActions
-            showFullscreenAction
-            showShareAction
-            shareEmbed
-          />
+          <ContextualActions showFullscreenAction showShareAction shareEmbed />
           <EarthScale />
         </ControlStack>
       </div>

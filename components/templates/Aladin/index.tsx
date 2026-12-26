@@ -16,12 +16,13 @@ const AladinTemplate: FunctionComponent<
   PropsWithChildren<AladinTemplateProps>
 > = ({ embedded = false, children, ...props }) => {
   return (
-      <Suspense>
-        <Aladin {...props} embedded={embedded} debug={env.CLOUD_ENV === "DEV"}>
-          {children}
-        </Aladin>
-      </Suspense>
-)};
+    <Suspense>
+      <Aladin {...props} embedded={embedded} debug={env.CLOUD_ENV === "DEV"}>
+        {children}
+      </Aladin>
+    </Suspense>
+  );
+};
 
 AladinTemplate.displayName = "Templates.Aladin";
 

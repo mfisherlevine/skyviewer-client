@@ -32,7 +32,7 @@ type TourMetadataProps = NonNullable<
 type TourLandingProps = TourMetadataProps & TourProps;
 
 const TourLanding: FC<TourLandingProps> = async ({
-  params: {tourCategory, locale},
+  params: { tourCategory, locale },
   title,
   slug,
   complexity,
@@ -64,8 +64,11 @@ const TourLanding: FC<TourLandingProps> = async ({
       <FullwidthWithNav
         navigation={
           <>
-          {/* TODO: This is brittle. Will we always be reaching a tour from a tour category? Reassess requirements and revisit. */}
-            <TransitionButtonish icon={<IoArrowBackSharp />} href={`/${locale}/tours/${tourCategory}`}>
+            {/* TODO: This is brittle. Will we always be reaching a tour from a tour category? Reassess requirements and revisit. */}
+            <TransitionButtonish
+              icon={<IoArrowBackSharp />}
+              href={`/${locale}/tours/${tourCategory}`}
+            >
               {t("navigation.cta.back")}
             </TransitionButtonish>
             <TransitionButtonish

@@ -20,7 +20,7 @@ interface GuidedExperienceCardProps {
 }
 
 const RibbonContent: FC<{ tourCategory: string }> = async ({
-  tourCategory
+  tourCategory,
 }) => {
   const { t } = await useTranslation();
   const count = await getCount(tourCategory);
@@ -51,13 +51,18 @@ const GuidedExperienceCard: FC<GuidedExperienceCardProps> = async ({
 
   /* Hardcoding "tours/" in the path is required to build a valid path because
   that route segment isn't currently hierarchically available from here */
-  const path = getPathname({ href: { pathname: `tours/${tourCategory}` }, locale });
+  const path = getPathname({
+    href: { pathname: `tours/${tourCategory}` },
+    locale,
+  });
 
   return (
     <Stack className={clsx(styles.card, className)}>
       <h2 className={styles.title}>
         <Link className={styles.link} href={path}>
-          <ViewTransition name={`${tourCategory}-title`}>{title}</ViewTransition>
+          <ViewTransition name={`${tourCategory}-title`}>
+            {title}
+          </ViewTransition>
         </Link>
       </h2>
 

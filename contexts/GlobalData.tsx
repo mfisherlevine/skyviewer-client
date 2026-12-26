@@ -11,17 +11,17 @@ import {
 import { useSearchParams } from "next/navigation";
 
 type GlobalDataProviderProps = {
-  children: ReactNode
-}
+  children: ReactNode;
+};
 
 type GlobalDataContext = {
   embedded: boolean;
-}
+};
 const GlobalDataContext = createContext<GlobalDataContext | null>(null);
 
 export function useGlobalDataContext() {
   const context = useContext(GlobalDataContext);
-  if(!context) {
+  if (!context) {
     throw new Error(
       `GlobalData cannot be rendered outside the GlobalDataContext.Provider component.`
     );

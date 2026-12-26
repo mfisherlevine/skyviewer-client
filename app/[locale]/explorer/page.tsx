@@ -37,7 +37,7 @@ const ExplorerPage: FC<RootProps> = async ({ params: { locale } }) => {
       }
       fovRange={fovRange}
       layers={surveys}
-      options={{...configuredOptions, target}}
+      options={{ ...configuredOptions, target }}
       initializeWithParams
     >
       <Controls surveys={surveys} target={target} />

@@ -7,31 +7,31 @@ import Share from "./Share";
 import ShareTour from "./ShareTour";
 
 type ContextualActionsProps = {
-    showFullscreenAction?: boolean;
-    showOpenToursAction?: boolean;
-    showShareAction?: boolean;
-    shareEmbed?: boolean;
-    showOpenCurrentViewAction?: boolean;
-    showShareTourAction?: boolean;
-}
+  showFullscreenAction?: boolean;
+  showOpenToursAction?: boolean;
+  showShareAction?: boolean;
+  shareEmbed?: boolean;
+  showOpenCurrentViewAction?: boolean;
+  showShareTourAction?: boolean;
+};
 
 const ContextualActions: FunctionComponent<ContextualActionsProps> = ({
-    showFullscreenAction = false,
-    showOpenToursAction = false,
-    showShareAction = false,
-    shareEmbed = false,
-    showOpenCurrentViewAction = false,
-    showShareTourAction = false
+  showFullscreenAction = false,
+  showOpenToursAction = false,
+  showShareAction = false,
+  shareEmbed = false,
+  showOpenCurrentViewAction = false,
+  showShareTourAction = false,
 }) => {
-    return (
-        <>
-            { showOpenToursAction && <OpenTours/> }
-            { showOpenCurrentViewAction && <OpenCurrentView/> }
-            { showFullscreenAction && <FullscreenToggle/> }
-            { showShareAction && <Share embed={shareEmbed}/> }
-            { showShareTourAction && <ShareTour/>}
-        </>
-    )
-}
+  return (
+    <>
+      {showOpenToursAction && <OpenTours />}
+      {showOpenCurrentViewAction && <OpenCurrentView />}
+      {showFullscreenAction && <FullscreenToggle />}
+      {showShareAction && <Share embed={shareEmbed} />}
+      {showShareTourAction && <ShareTour />}
+    </>
+  );
+};
 
 export default ContextualActions;

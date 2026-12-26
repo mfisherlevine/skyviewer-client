@@ -404,10 +404,7 @@ type CatalogSourceShape =
 // Called once per source when sources are added to a catalog
 type CatalogSourceShapeFactory = (
   source: AladinSource
-) => HTMLCanvasElement
-| HTMLImageElement
-| CatalogSourceShape
-| undefined;
+) => HTMLCanvasElement | HTMLImageElement | CatalogSourceShape | undefined;
 
 interface AladinViewParams {
   /** [width, height] of the view in degrees */

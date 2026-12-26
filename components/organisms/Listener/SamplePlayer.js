@@ -82,13 +82,13 @@ class SamplePlayer {
         break;
     }
     this.midiNumbers = this.midiNumbers.map(
-      (number) => number + parameters.startNote - 12,
+      (number) => number + parameters.startNote - 12
     );
   }
 
   playSample(pitchValue, volValue, instrument, pan = 0) {
     const midiNoteIndex = Math.floor(
-      linearMap(pitchValue, 0, 1, 0, this.midiNumbers.length - 1),
+      linearMap(pitchValue, 0, 1, 0, this.midiNumbers.length - 1)
     ); // map the star's size to an index in the midiNumbers array
     const midiNote = this.midiNumbers[midiNoteIndex];
     const sampleIndex = midiNote - parameters.midiMin;
@@ -111,7 +111,7 @@ class SamplePlayer {
           parameters.minGRColour,
           0,
           1,
-          true,
+          true
         ); // Map br color to frequency
         const pointAmplitude = linearMap(
           point.gmag,
@@ -119,7 +119,7 @@ class SamplePlayer {
           parameters.gmagMin,
           0,
           1,
-          true,
+          true
         ); // Map size to amplitude
         const minStarVolume = 0.001;
         const minGalVolume = 0.05;
@@ -143,7 +143,7 @@ class SamplePlayer {
           parameters.targetRadiusPX,
           -1,
           1,
-          true,
+          true
         );
         pan = Math.min(Math.max(pan, -1), 1); // Ensure pan stays within the valid range
 
@@ -155,7 +155,7 @@ class SamplePlayer {
           pointFreqData ** parameters.freqScaling,
           amplitudeScaled,
           instrument,
-          pan,
+          pan
         ); // Play the sample with the mapped values
       }
     }

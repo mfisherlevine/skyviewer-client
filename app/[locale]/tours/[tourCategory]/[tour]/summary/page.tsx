@@ -6,7 +6,7 @@ const SummaryPage: FunctionComponent<WithSearchParams<TourProps>> = ({
   params: { tour, locale },
 }) => {
   setRequestLocale(locale);
-  return <TourSummary {...{ tour }}/>;
+  return <TourSummary {...{ tour }} />;
 };
 
 export default SummaryPage;

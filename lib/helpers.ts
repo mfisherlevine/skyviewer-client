@@ -63,8 +63,8 @@ export const clientInitialPosition = ({
   /**
    * todo: upgrade zod so this hacky workaround isn't necessary
    */
-  if(initialPosition && Number.isNaN(initialPosition.fov)) {
-    return {}
+  if (initialPosition && Number.isNaN(initialPosition.fov)) {
+    return {};
   } else {
     return initialPosition;
   }

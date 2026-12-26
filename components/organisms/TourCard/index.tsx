@@ -16,7 +16,7 @@ import styles from "./styles.module.css";
 interface TourCardProps {
   title?: ReactNode;
   uri?: string;
-  categorySlug?: string,
+  categorySlug?: string;
   duration?: number;
   complexity?: number;
   thumbnail?: MinimalAsset;
@@ -26,7 +26,7 @@ interface TourCardProps {
 const TourCard: FC<TourCardProps> = async ({
   title,
   uri,
-  categorySlug = '',
+  categorySlug = "",
   duration = 0,
   complexity = 1,
   thumbnail,
@@ -38,14 +38,13 @@ const TourCard: FC<TourCardProps> = async ({
   } = await useTranslation();
   const hasLink = !!uri;
   const tourSlug = hasLink ? uri.split("/").pop() : undefined;
-  const path = getPathname({ locale, href: { pathname: `${categorySlug}/${tourSlug}` } });
+  const path = getPathname({
+    locale,
+    href: { pathname: `${categorySlug}/${tourSlug}` },
+  });
 
   const titleWithLink = uri ? (
-    <Link
-      className={styles.link}
-      href={path}
-      prefetch
-    >
+    <Link className={styles.link} href={path} prefetch>
       {title}
     </Link>
   ) : (

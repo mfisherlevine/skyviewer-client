@@ -24,9 +24,7 @@ interface TourSummaryProps {
   tour: string;
 }
 
-const TourSummary: FunctionComponent<TourSummaryProps> = ({
-    tour,
-}) => {
+const TourSummary: FunctionComponent<TourSummaryProps> = ({ tour }) => {
   const {
     t,
     i18n: { language: locale },

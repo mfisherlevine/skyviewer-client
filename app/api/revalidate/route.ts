@@ -30,7 +30,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     /** If a tour is being revalidated under the /tours path,
      * revalidate the /guided-experiences page as well to update
      * the tour counts there.
-    */
+     */
     if (uri.split("/")[0] === "tours") {
       revalidate("guided-experiences");
     }

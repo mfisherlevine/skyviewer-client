@@ -8,16 +8,14 @@ const rubinCatalog = z.enum([
   ...tourCatalog.options,
 ]);
 
-export const markerShapeSchema = z.enum([
-  ...rubinCatalog.options,
-])
+export const markerShapeSchema = z.enum([...rubinCatalog.options]);
 
 const baseSchema = z.object({
   title: markerShapeSchema,
   scaleWithSky: z.boolean().default(false),
 });
 
-export const catalogSchema = z.discriminatedUnion('isHipsCatalog', [
+export const catalogSchema = z.discriminatedUnion("isHipsCatalog", [
   // isHipsCatalog is true -> path is strictly REQUIRED
   baseSchema.extend({
     id: z.string(),

@@ -34,37 +34,39 @@ interface Destination {
 function generateDestinations(layers: SurveyLayer[]): Destination[] {
   if (!layers?.length) return [];
 
-  return [...layers]
+  return (
+    [...layers]
       // reversing to match how the layers are loaded into Aladin in order to get the correct base layer
       .reverse()
       .flatMap((layer, layerIndex) => {
         if (!layer.survey.navPois.length) return [];
 
         return layer.survey.navPois
-        .filter((navPoi) => navPoi.enabledInNavigation)
-        .map((navPoi) => {
-          return {
-            id: navPoi.id,
-            layerId: layerIndex === 0 ? "base" : layer.id,
-            label: navPoi.navPoiTitle,
-            description: navPoi.navPoiDescription || "",
-            ra: navPoi.ra,
-            dec: navPoi.dec,
-          };
-        });
-      });
+          .filter((navPoi) => navPoi.enabledInNavigation)
+          .map((navPoi) => {
+            return {
+              id: navPoi.id,
+              layerId: layerIndex === 0 ? "base" : layer.id,
+              label: navPoi.navPoiTitle,
+              description: navPoi.navPoiDescription || "",
+              ra: navPoi.ra,
+              dec: navPoi.dec,
+            };
+          });
+      })
+  );
 }
 
 function findDestinationByTarget(
   destinations: Destination[],
-  target: string,
+  target: string
 ): Destination | undefined {
   const [targetRa, targetDec] = target.split(" ").map(Number);
 
   return destinations.find(
     (destination) =>
       // Comparing the RA and DEC we get on load to the ones in destinations. Should we be rounding these numbers?
-      destination.ra === targetRa && destination.dec === targetDec,
+      destination.ra === targetRa && destination.dec === targetDec
   );
 }
 
@@ -92,7 +94,7 @@ const DestinationPicker: FC<DestinationPickerProps> = ({
   }
 
   const [selectedId, setSelectedId] = useState<string | null>(
-    initialDestination?.id ?? null,
+    initialDestination?.id ?? null
   );
 
   const closeDestinationPicker = () => {
@@ -155,12 +157,14 @@ const DestinationPicker: FC<DestinationPickerProps> = ({
             static
             open={isOpen}
             className={clsx(styles.dialog, className)}
-            onClose={closeDestinationPicker}>
+            onClose={closeDestinationPicker}
+          >
             <DialogPanel className={styles.panel}>
               <motion.div className={styles.backdrop} {...animations.dialog} />
               <motion.div
                 className={styles.contentWrapper}
-                {...animations.dialog}>
+                {...animations.dialog}
+              >
                 <div className={styles.content}>
                   <div className={styles.header}>
                     <h2 className={styles.title}>
@@ -173,7 +177,8 @@ const DestinationPicker: FC<DestinationPickerProps> = ({
                       animate={{ x: 0, opacity: 1 }}
                       exit={{ x: 15, opacity: 0 }}
                       transition={animations.dialog.transition}
-                      key={t("destination-picker.close", "Close")}>
+                      key={t("destination-picker.close", "Close")}
+                    >
                       {t("destination-picker.close", "Close")}
                     </CloseButton>
                   </div>
@@ -186,22 +191,23 @@ const DestinationPicker: FC<DestinationPickerProps> = ({
                             className={clsx(
                               styles.destinationButton,
                               selectedId === destination.id &&
-                                styles.destinationButtonSelected,
+                                styles.destinationButtonSelected
                             )}
                             aria-pressed={selectedId === destination.id}
                             disabled={isLoading}
-                            onClick={() => handleDestinationClick(destination)}>
+                            onClick={() => handleDestinationClick(destination)}
+                          >
                             <span className={styles.destinationLabel}>
                               {t(
                                 `destination-picker.destinations.${destination.id}.label`,
-                                destination.label,
+                                destination.label
                               )}
                             </span>
                             {destination.description && (
                               <span className={styles.destinationDescription}>
                                 {t(
                                   `destination-picker.destinations.${destination.id}.description`,
-                                  destination.description,
+                                  destination.description
                                 )}
                               </span>
                             )}

@@ -53,7 +53,7 @@ export const Aladin: FunctionComponent<PropsWithChildren<AladinProps>> = ({
   layers,
   menu,
   debug = false,
-  embedded
+  embedded,
 }) => {
   const { embedded: isEmbedded } = useGlobalDataContext();
   const searchParams = useSearchParams();
@@ -203,10 +203,10 @@ export const Aladin: FunctionComponent<PropsWithChildren<AladinProps>> = ({
   return (
     <main
       className={styles.viewLayout}
-      data-has-menu={!!menu && (!embedded && !isEmbedded)}
+      data-has-menu={!!menu && !embedded && !isEmbedded}
     >
       <AladinContext.Provider value={value}>
-        { (!embedded && !isEmbedded) && menu }
+        {!embedded && !isEmbedded && menu}
         <div className={styles.aladinWrapper}>
           <div
             className={styles.aladin}

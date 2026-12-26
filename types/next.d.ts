@@ -16,7 +16,7 @@ type RootParams = {
 
 interface RootProps {
   params: RootParams;
-};
+}
 
 type TourCategoryParams = {
   tourCategory: string;
@@ -31,4 +31,4 @@ type TourParams = {
 };
 interface TourProps {
   params: TourParams & TourCategoryParams & RootParams;
-};
+}

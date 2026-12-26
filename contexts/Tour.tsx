@@ -105,7 +105,7 @@ export const TourProvider: FC<PropsWithChildren<TourProviderProps>> = ({
         // Ensure long lists of markers don't cause an exessive marker population time
         const delay = Math.min(
           MARKER_MAX_POPULATION_TIME_MS / markers.length,
-          MARKER_MAX_STEP_MS,
+          MARKER_MAX_STEP_MS
         );
 
         highlightTimersRef.current = markers.map(
@@ -113,15 +113,15 @@ export const TourProvider: FC<PropsWithChildren<TourProviderProps>> = ({
             return setTimeout(
               () =>
                 catalog.addSources(
-                  A.source(ra, dec, { title, markerSizeFactor, markerShape }),
+                  A.source(ra, dec, { title, markerSizeFactor, markerShape })
                 ),
-              (i + 1) * delay,
+              (i + 1) * delay
             );
-          },
+          }
         );
       }
     },
-    [pois, clearHighlightTimers],
+    [pois, clearHighlightTimers]
   );
 
   useEffect(() => {
@@ -167,7 +167,7 @@ export const TourProvider: FC<PropsWithChildren<TourProviderProps>> = ({
         setHighlights(currentPoiRef.current);
       }
     },
-    [poi],
+    [poi]
   );
 
   const { isLoading, aladin } = useAladin({ callbacks: { onLoaded } });
@@ -320,7 +320,8 @@ export const TourProvider: FC<PropsWithChildren<TourProviderProps>> = ({
         previousPoi,
         currentPoi: currentPoi === null ? undefined : pois[currentPoi - 1],
         position: { current: currentPoi || undefined, total: limit },
-      }}>
+      }}
+    >
       {children}
     </TourContext.Provider>
   );

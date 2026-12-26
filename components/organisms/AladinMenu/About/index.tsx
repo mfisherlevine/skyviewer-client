@@ -32,7 +32,8 @@ const AboutMenu: FC<AboutProps> = async ({ locale }) => {
     <Submenu
       title={t("menu.about.title")}
       cta={t("menu.about.cta")}
-      icon="InfoCircle">
+      icon="InfoCircle"
+    >
       <Suspense
         fallback={
           <>
@@ -43,7 +44,8 @@ const AboutMenu: FC<AboutProps> = async ({ locale }) => {
               <Skeleton height="1lh" count={6} />
             </MenuGroup>
           </>
-        }>
+        }
+      >
         <AboutContentMenuGroup htmlContent={aboutMenuContent} title={""} />
         <AboutContentMenuGroup
           htmlContent={surveyMetaData}

@@ -297,7 +297,7 @@ export const getTourPois = async (tour: string) => {
       site: [site],
       slug: [tour],
     },
-   fetchOptions: {
+    fetchOptions: {
       next: { tags: [tagStore.tours] },
     },
   });

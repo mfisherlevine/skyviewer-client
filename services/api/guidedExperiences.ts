@@ -17,7 +17,7 @@ const guidedExperiencesSchema = z.array(
     })
     .transform(({ id, title, tourCategory, previewImage }) => {
       return { id, title, tourCategory, previewImage };
-    }),
+    })
 );
 
 export const getGuidedExperiences = async () => {
@@ -75,11 +75,7 @@ export const getCount = async (categorySlug: string): Promise<number> => {
 
   const query = graphql(`
     query TourCount($site: [String], $categorySlug: [QueryArgument]) {
-      entries(
-        site: $site
-        tourCategory: $categorySlug
-        includeInFeed: true
-      ) {
+      entries(site: $site, tourCategory: $categorySlug, includeInFeed: true) {
         id
         title
       }

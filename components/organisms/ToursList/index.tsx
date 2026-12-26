@@ -4,13 +4,11 @@ import TourCard from "../TourCard";
 import ScrollingList from "@/components/molecules/ScrollingList";
 import { TourCardType } from "@/services/api/tours/schema";
 interface ToursListProps {
-  categorySlug?: string,
-  tours?: TourCardType[]
+  categorySlug?: string;
+  tours?: TourCardType[];
 }
 
-const ToursList: FC<ToursListProps> = (
-  {categorySlug, tours}
-) => {
+const ToursList: FC<ToursListProps> = ({ categorySlug, tours }) => {
   const SkeletonCards = new Array(4).fill(undefined);
 
   return (
@@ -32,13 +30,14 @@ const ToursList: FC<ToursListProps> = (
           </>
         }
       >
-       {tours && tours.map(({...props }, i) => {
-        return (
-          <li key={i}>
-            <TourCard {...props} categorySlug={categorySlug}/>
-          </li>
-        );
-      })}
+        {tours &&
+          tours.map(({ ...props }, i) => {
+            return (
+              <li key={i}>
+                <TourCard {...props} categorySlug={categorySlug} />
+              </li>
+            );
+          })}
       </Suspense>
     </ScrollingList>
   );
