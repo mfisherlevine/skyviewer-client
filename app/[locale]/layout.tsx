@@ -12,6 +12,7 @@ import { fallbackLng, languages } from "@/lib/i18n/settings";
 import { routing } from "@/lib/i18n/routing";
 import { serverTranslation } from "@/lib/i18n/server";
 import I18NextClientProvider from "@/contexts/i18next";
+import CanonicalLink from "@/components/atomic/CanonicalLink";
 import SkeletonGlobal from "@/components/organisms/SkeletonGlobal";
 import { env } from "@/env";
 import { getGlobalData } from "@/services/api/global";
@@ -43,7 +44,6 @@ export async function generateMetadata({
       template: `%s | ${title}`,
     },
     metadataBase: new URL(env.NEXT_PUBLIC_BASE_URL),
-    alternates: { canonical: "./" },
     openGraph: {
       description: globals?.siteDescription ?? undefined,
       locale,
@@ -84,6 +84,7 @@ const RootLayout: FunctionComponent<PropsWithChildren<RootProps>> = async ({
           className={clsx(SourceSansPro.variable, NotoSansJapanese.variable)}
         >
           <I18NextClientProvider locale={locale}>
+            <CanonicalLink />
             <GlobalDataProvider>
               <StyledComponentsRegistry>
                 <SkeletonGlobal>
