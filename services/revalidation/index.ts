@@ -3,7 +3,6 @@ import { revalidatePath } from "next/cache";
 import additionalRevalidations from "@/services/revalidation/additional";
 import { languages } from "@/lib/i18n/settings";
 import { getPathname } from "@/lib/i18n/navigation";
-import { isDefaultLocale } from "@/lib/i18n";
 
 const CRAFT_HOMEPAGE_URI = "__home__";
 
@@ -18,7 +17,8 @@ const revalidate = (uri: string) => {
     const path = getPathname({
       href: `/${parts.join("/")}`,
       locale,
-      forcePrefix: !isDefaultLocale(locale),
+      // the route's own path, which has a prefix for the default locale too
+      forcePrefix: true,
     });
 
     paths.push(path);
