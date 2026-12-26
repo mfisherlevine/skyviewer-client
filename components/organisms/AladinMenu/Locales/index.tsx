@@ -5,7 +5,7 @@ import { MenuItemRadio } from "@rubin-epo/epo-react-lib/SlideoutMenu";
 import { useLocale } from "next-intl";
 import Submenu from "../Submenu";
 import { languages } from "@/lib/i18n/settings";
-import { redirect, usePathname } from "@/lib/i18n/navigation";
+import { usePathname, useRouter } from "@/lib/i18n/navigation";
 
 const LocalesMenu: FC = () => {
   const [isPending, startTransition] = useTransition();
@@ -15,12 +15,14 @@ const LocalesMenu: FC = () => {
     i18n: { changeLanguage },
   } = useTranslation();
   const pathname = usePathname();
+  const { replace } = useRouter();
 
   const handleLocaleChange = (locale: string) => {
     if (locale !== currentLocale) {
       startTransition(() => {
         changeLanguage(locale);
-        redirect({ href: { pathname }, locale, forcePrefix: true });
+        // next-intl's router also stores the choice in the locale cookie
+        replace({ pathname }, { locale });
       });
     }
   };
