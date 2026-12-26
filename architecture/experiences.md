@@ -5,7 +5,9 @@
 All user-facing routes live under `app/[locale]/` (locales `en`/`es`/`ja`
 from `lib/i18n/settings.ts`; `localePrefix: "as-needed"` so `en` is
 unprefixed). `proxy.ts` (Next's new name for middleware) is just next-intl's `createMiddleware` — no
-custom redirects or auth. `app/api/*` sits outside the locale segment.
+custom redirects or auth. `app/api/*` sits outside the locale segment. The only
+redirects are in `config/redirects.ts`: `/tours/<tour>/...`, as the paths were
+before the category joined them, for the tours that exist at build time.
 
 | Route | Page | Notes |
 |-------|------|-------|
@@ -15,19 +17,26 @@ custom redirects or auth. `app/api/*` sits outside the locale segment.
 | `/embed` | iframe-targeted viewer | `embedded` prop hides the menu |
 | `/guided-experiences` | tour category hub | |
 | `/tours` | redirect | to `/guided-experiences` |
-| `/tours/[tourCategory]` | tours in one category | rendered per request, from cached CMS answers |
+| `/tours/[tourCategory]` | tours in one category | |
 | `/tours/[tourCategory]/[tour]/{,intro,tour,summary}` | tour flow | only `.../tour` is `force-dynamic` (reads `searchParams.poi`) |
 
-SSG: the locales, via `generateStaticParams`. The tours' own
-`generateStaticParams` leaves out the category, so tour pages are rendered on
-the first visit and kept. Everything is default-cached RSC, freshened by tag-based revalidation (`services/api/tags.ts`:
+SSG: every page but `.../tour`, via `generateStaticParams` for the locales, the
+categories and the tours. All other paths are refused without rendering
+(`dynamicParams = false` in the root layout), because Next would keep each
+result on disk. `.../tour` checks the CMS's list of tours itself (`isTourPath`).
+Draft mode shows tours that aren't built yet.
+
+CMS answers are cached RSC, freshened by tag-based revalidation (`services/api/tags.ts`:
 `globals`/`tours`/`surveys`) and an `s-maxage=3600` RSC cache-control layer
 (`config/headers.ts`, gated by `NEXT_RSC_CACHE_CONTROL`). Every page calls
 `setRequestLocale(locale)` first, and so must `generateMetadata` if it asks
 next-intl for the locale: on a not-found page nothing else has set it.
 
 The proxy skips paths with a dot, so `/robots.txt` reaches `app/[locale]` as a
-locale. The home page answers those 404 with `dynamicParams = false`.
+locale, which `dynamicParams = false` refuses too.
+
+`CanonicalLink` writes the canonical link instead of the metadata, which would
+name `/en/...` for the English pages.
 
 **View params (`?target=`, `?fov=`) are client-side only** — read by the
 Aladin organism via `useSearchParams` + `clientInitialPosition`, and only on

@@ -5,20 +5,26 @@
 `services/api/client.ts` exports `queryAPI({query, variables, previewToken?,
 fetchOptions?})`: urql `[cacheExchange, fetchExchange]` registered per-request
 via `@urql/next/rsc`, URL from `NEXT_PUBLIC_API_URL` (+`?token=` when a
-preview token exists). Answers are cached until something revalidates them:
-Next no longer does that by default, so the root layout sets `fetchCache =
-"default-cache"`. In draft mode nothing is cached. Errors are only `console.warn`ed (a
-network error sets `process.exitCode = 1` — effectively a build-failure
-signal).
+preview token exists). Any failure throws: network, HTTP or GraphQL errors,
+partial ones included. It has to, because Next keeps a 404 or an empty page made
+from a failed answer. A page view that throws gets a 500, which isn't kept.
+
+Good answers are cached with `unstable_cache` until something revalidates them.
+fetch's own cache would keep GraphQL errors too, as they come with a 200. In
+draft mode nothing is cached. To refresh pages on a timer, set `revalidate` in
+that one call; if the CMS is down at that moment, the old page stays.
+`/api/revalidate` drops the old page at once, so with the CMS down its visitors
+get a 500 until it is back.
 
 One module per page/section under `services/api/`: `explorer.ts`,
 `embed.ts`, `skysynth.ts` (near-identical copy-paste triplet; all collapse
-`fovMin/fovMax → fovRange` and `ra/dec → target` in a local zod transform —
-skysynth hard-`parse`s, the others `safeParse` and `notFound()` silently),
-`tours/` (incl. `paths.ts` for SSG), `guidedExperiences.ts` (has an N+1
+`fovMin/fovMax → fovRange` and `ra/dec → target` in a local zod transform; the
+pages throw without content), `tours/` (incl. `paths.ts`, the list of tours that
+the build makes and all others are refused by), `guidedExperiences.ts` (has an N+1
 `ExperienceCount` query per category), `global/` (`siteInfo_GlobalSet`
 selected by *name string match*). Assets come from Canto DAM
-(`CantoAssetMinimal` fragment), not Craft volumes.
+(`CantoAssetMinimal` fragment), not Craft volumes. `config/redirects.ts` asks for
+the tours by itself, as the build reads it before any app code.
 
 Cache tags (`services/api/tags.ts`: `globals`/`tours`/`surveys`) are only
 attached by globals, tours, and `services/aladin` — **explorer/embed/skysynth

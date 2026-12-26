@@ -23,8 +23,8 @@ The build needs network (it prerenders pages against the CMS, and fetches the
 fonts from Google) and 2.2 to 2.6 GB of RAM (measured with 2 CPUs, December
 2026; Next 14 took 3 GB). Don't save memory with `webpackBuildWorker`: see
 `next.config.js`. After a change to the build, look at a page's font as well as
-its text. The server itself uses under 400 MB. If the CMS answers with errors the build fails, but
-an empty answer builds pages that say 404, so look at the result.
+its text. The server itself uses under 400 MB. If the CMS answers with errors, or
+has no content for a page, the build fails.
 
 ## Env plumbing (the part that bites)
 

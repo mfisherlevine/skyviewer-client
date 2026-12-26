@@ -68,11 +68,10 @@ are recoverable from the deployed site's JS chunks if lost.
   `properties` files omit `hips_order_min` or share a `creator_did`; aladin loads tiles via `HtmlImageElement` (not
   fetch); the Allsky previews have no alpha channel; and several aladin
   options get silently clobbered by its properties parser.
-- The CMS schema can be ahead of or behind this code. Unknown GraphQL fields
-  log warnings at request time (e.g. `faqMenuContent`) but don't fail the
-  page. An unknown **type** fails the whole query and takes the page, or the
-  build, with it: `Tried to load an unregistered type` in the logs means the
-  CMS has moved and upstream has a query port to merge.
+- The CMS schema can be ahead of or behind this code. Any error in a CMS answer
+  fails the page, or the build, on purpose (`services/api/client.ts`).
+  `Tried to load an unregistered type` in the logs means the CMS has moved and
+  upstream has a query port to merge.
 - **Client components must not change the arrays and objects they are given.**
   React 19 hands the same object to every client component that a server
   component passes it to.
@@ -80,10 +79,12 @@ are recoverable from the deployed site's JS chunks if lost.
   aladin-lite@3.6.5`, a small HTML page importing `dist/aladin.js`, and
   headless Chrome (`--headless=new`, do **not** pass `--disable-gpu` on macOS
   — it kills WebGL2). Production HiPS serve `Access-Control-Allow-Origin: *`.
-- `next build` prerenders every page but the tours, so builds need network
-  access to the CMS. Tours are rendered on their first visit. Either way the
-  result is kept until `/api/revalidate` expires it, or until the next build
-  where that route is blocked.
+- `next build` prerenders every page but each tour's `/tour`, which asks the CMS
+  on its first view, so builds need network access to the CMS. The answers are
+  kept until `/api/revalidate` expires them, or until the next build where that
+  route is blocked. A tour added to the CMS always needs a build.
+- The build fails if the CMS has nothing for a page, or no content for a tour
+  that it lists. The error names the page or the tour.
 - Build with webpack (`next build --webpack`, as the scripts do). Turbopack,
   Next 16's default, rejects some of the CSS and imports.
 

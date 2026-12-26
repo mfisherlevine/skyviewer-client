@@ -104,4 +104,5 @@ tour state machine), `GlobalData.js` (CMS globals, last PropTypes holdout),
   quality 75 or 90 (any other gets a 400); the webpack build worker is off, for
   the fonts' sake;
   `cacheMaxMemorySize: 0` (ISR memory cache off — `.next` is bucket-mounted
-  upstream); RSC cache-control headers from `config/headers.ts`.
+  upstream); RSC cache-control headers from `config/headers.ts`; redirects from
+  `config/redirects.ts`, which asks the CMS for the tours at build time.

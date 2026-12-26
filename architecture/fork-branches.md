@@ -69,6 +69,10 @@ straight to 16. Where the fork now differs from upstream:
 - `Aladin` copies its `layers`, the language menu uses next-intl's router, and
   card images that are TIFFs use their preview. All three broke, or would
   have, with the new versions.
+- Tours are prerendered again, other tour paths are refused, and a failed or
+  empty CMS answer fails the page or the build. Upstream renders a tour on its
+  first visit, and keeps a 404 if the CMS fails at that moment.
+- Links from before the category was in a tour's path redirect to the new one.
 - `yarn.lock`, which upstream deleted, and the `react-hooks` lint rules, which
   it turned off, are kept.
 
