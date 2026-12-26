@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.19
 # Rebuild the source code only when needed 
-FROM node:26.12.1-alpine AS base
+FROM node:26.15.1-alpine AS base
 # node's images no longer ship yarn, and corepack would download it again each
 # time the container starts, as the runtime user has no corepack cache
 RUN npm install -g yarn@1.22.22
