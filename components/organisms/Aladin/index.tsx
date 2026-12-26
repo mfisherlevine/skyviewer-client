@@ -98,9 +98,8 @@ export const Aladin: FunctionComponent<PropsWithChildren<AladinProps>> = ({
       import("aladin-lite").then((module) => {
         const global: A = module.default;
 
-        layers.reverse();
-
-        const [base] = layers.splice(0, 1);
+        // a copy: other components are given this same array
+        const [base, ...overlays] = [...layers].reverse();
 
         global.init.then(() => {
           const createHiPS = (
@@ -150,7 +149,7 @@ export const Aladin: FunctionComponent<PropsWithChildren<AladinProps>> = ({
             instance.setFoVRange(zoomRange[0], zoomRange[1]);
           }
 
-          layers.forEach(({ id, survey }) => {
+          overlays.forEach(({ id, survey }) => {
             const { opacity, showOnLoad, optionalLayer } = survey;
             const hips = createHiPS(survey);
 
