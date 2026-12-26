@@ -30,6 +30,10 @@ const nextConfig = {
   agentRules: false,
   experimental: {
     agentUpgrade: false,
+    // Compiles the server and the browser code in separate processes, which
+    // each fetch the font CSS. Google's answers vary, and unless both get the
+    // same one, the pages name a font class that the stylesheet doesn't have.
+    webpackBuildWorker: false,
   },
   compiler: {
     // Enables the styled-components SWC transform
