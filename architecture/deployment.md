@@ -4,19 +4,27 @@
 
 [Dockerfile](../Dockerfile) is multi-stage BuildKit (`syntax=docker/dockerfile:1.19`):
 
-- `builder`: `node:20-alpine`, copies the repo **excluding `.env`**, `yarn
-  install --frozen-lockfile`.
+- `base`: `node:26-alpine` with yarn from npm, which Node's images no longer
+  include.
+- `builder`: copies the repo **excluding `.env`**, `yarn install
+  --frozen-lockfile`. Upstream deleted `yarn.lock`; the fork keeps it.
 - `yarn-builder`: bind-mounts `.env` from the build context and runs
-  `yarn static:build` (= `next build --debug`). **`NEXT_PUBLIC_*` values are
+  `yarn static:build` (= `next build --webpack --debug`). **`NEXT_PUBLIC_*` values are
   baked into the client bundle here** — they cannot be changed at runtime.
 - `nextjs-copy` (scratch): exports `.next` alone — upstream's pipeline
   versions `.next` in a GCS bucket via this stage.
-- `runner`: upstream copies from `builder` (i.e. *without* `.next`, relying
-  on that external injection); the fork's `u/mfl/docker-self-contained` fix copies
-  from `yarn-builder` so a plain `docker build` yields a runnable image.
+- `runner`: starts from `base` and copies `/app` from `yarn-builder`, so a plain
+  `docker build` yields a runnable image (the fork's
+  `u/mfl/docker-self-contained` fix). Upstream now starts its runner from
+  `yarn-builder` itself, which has the same effect and a bigger image.
   `EXPOSE 8080`, `CMD yarn start` (`next start -p 8080`).
 
-Build needs network (prerenders tour pages against the CMS) and ~2–4 GB RAM.
+The build needs network (it prerenders pages against the CMS, and fetches the
+fonts from Google) and 2.2 to 2.6 GB of RAM (measured with 2 CPUs, December
+2026; Next 14 took 3 GB). Don't save memory with `webpackBuildWorker`: see
+`next.config.js`. After a change to the build, look at a page's font as well as
+its text. The server itself uses under 400 MB. If the CMS answers with errors the build fails, but
+an empty answer builds pages that say 404, so look at the result.
 
 ## Env plumbing (the part that bites)
 

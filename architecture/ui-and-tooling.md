@@ -70,7 +70,7 @@ tour state machine), `GlobalData.js` (CMS globals, last PropTypes holdout),
 
 ## Tooling & CI
 
-- Yarn 1.22.22 pinned via `packageManager`; Node 20 (`.node-version`).
+- Yarn 1.22.22 pinned via `packageManager`; Node 26 (`.node-version`).
 - Husky: `commit-msg` → commitlint (conventional; **lower-case subject start
   enforced**), `pre-push` → `yarn test`. There is **no pre-commit hook**, so
   the configured lint-staged never runs (and it references a nonexistent
@@ -84,9 +84,10 @@ tour state machine), `GlobalData.js` (CMS globals, last PropTypes holdout),
   a symlink (shared installs across git worktrees, pnpm-style setups) makes
   eslint abort with `couldn't determine the plugin "import" uniquely`. The
   `u/mfl/dedupe-eslint-plugin-import` branch pins a single copy via
-  `resolutions`. Also note upstream `main` carries pre-existing prettier
-  violations in files the lint script's `*.{js,jsx}` glob never covers
-  (e.g. Search, SonificationControls) — don't "fix" them in unrelated diffs.
+  `resolutions`. The lint script runs prettier over `.ts` and `.tsx` too and
+  stops there on a failure, but upstream doesn't format what it commits: after
+  merging it, run `yarn fix` and then `yarn codegen`, in a commit of their own.
+  Upstream also turned the `react-hooks` rules off; the fork keeps them.
 - Tests: vitest + jsdom; exactly one spec (`__tests__/utilities.spec.ts`);
   `@testing-library/react` installed but unused. `tsc --noEmit` is in no
   script and no CI — run it yourself.
@@ -99,6 +100,8 @@ tour state machine), `GlobalData.js` (CMS globals, last PropTypes holdout),
   `strictNullChecks: true`; `typescript-plugin-css-modules` for editor
   typing of `styles.*`.
 - `next.config.js`: ESM with top-level `await jiti.import("./env")` (the
-  boot-time env validation); images restricted to `rubin.canto.com`;
+  boot-time env validation); images restricted to `rubin.canto.com`, at
+  quality 75 or 90 (any other gets a 400); the webpack build worker is off, for
+  the fonts' sake;
   `cacheMaxMemorySize: 0` (ISR memory cache off — `.next` is bucket-mounted
   upstream); RSC cache-control headers from `config/headers.ts`.

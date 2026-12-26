@@ -22,6 +22,7 @@ build on what is already merged there.
 | `u/mfl/agent-docs-updated` | `u/mfl/agent-docs` | same docs plus this post-merge update; the merged version. Upstream can take either |
 | `u/mfl/dedupe-eslint-plugin-import` | upstream `main` | resolutions pin collapsing the two installed copies of `eslint-plugin-import` to one |
 | `u/mfl/sky-curvature` | fork `main` | auto coordinate grid + Earth globe, both keyed on one "is the sky curved?" threshold (two commits) |
+| `craft5-next-upgrade` | fork `main` | merges upstream's Craft 5 port, then moves to Next 16, React 19 and Node 26 (below) |
 
 (A couple of additional remote branches are historical pre-merge integration
 branches, superseded by `main`; they are not upstream-relevant.)
@@ -54,6 +55,26 @@ branches, superseded by `main`; they are not upstream-relevant.)
 Upstream data-side fixes that would obsolete parts of this (worth pushing
 for): add `hips_order_min = 3` to the HiPS `properties` files, and serve
 tiles with `cache-control: private, max-age=31536000`.
+
+## The December 2026 upgrade (`craft5-next-upgrade`)
+
+Upstream was still on Next 14 and React 18, which no longer get security
+fixes. Next 15's last ones are due on 31 January 2027, so the fork went
+straight to 16. Where the fork now differs from upstream:
+
+- `params`, `searchParams`, `cookies()` and `draftMode()` are awaited, and
+  `middleware.ts` is `proxy.ts`. Expect conflicts there on the next merge.
+- `contexts/GlobalData.tsx`: upstream reads the search params around the whole
+  app, which empties every prerendered page.
+- `Aladin` copies its `layers`, the language menu uses next-intl's router, and
+  card images that are TIFFs use their preview. All three broke, or would
+  have, with the new versions.
+- `yarn.lock`, which upstream deleted, and the `react-hooks` lint rules, which
+  it turned off, are kept.
+
+next-intl publishes some advisories only on its own repository, not in
+GitHub's global database, so check
+<https://github.com/amannn/next-intl/security/advisories> as well.
 
 ## Conventions
 

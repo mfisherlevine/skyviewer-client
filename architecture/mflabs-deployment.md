@@ -5,8 +5,8 @@ that references Merlin's personal infrastructure. Upstream can delete this
 single file and nothing else in the docs changes.
 
 The fork runs live at **https://skyviewer.mflabs.dev**, deployed to the
-`mflabs-apps` Hetzner box managed by `~/git/mflabs-infra` (branch
-`skyviewer` there; see that repo's CLAUDE.md for the box itself).
+`mflabs-apps` Hetzner box managed by `~/git/mflabs-infra` (see that repo's
+CLAUDE.md for the box itself).
 
 ## Deploy flow
 
@@ -22,8 +22,8 @@ The fork runs live at **https://skyviewer.mflabs.dev**, deployed to the
   the env schema validates at server boot too), and runs
   `docker compose up -d --build`.
 - Caddy terminates TLS internally; Cloudflare proxies `skyviewer.mflabs.dev`
-  (proxied AAAA → the box's IPv6, SSL mode Full). Scoped deploys don't
-  reload Caddy — reload manually after Caddyfile changes.
+  (proxied AAAA → the box's IPv6, SSL mode Full (strict)). Every deploy
+  reloads Caddy.
 - The box stores no survey data: visitors' browsers fetch HiPS tiles
   straight from `images.rubinobservatory.org`, and CMS reads go to Rubin's
   `api.skyviewer.app`. Nothing in `skyviewer.env` is a real secret.

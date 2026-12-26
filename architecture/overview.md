@@ -14,7 +14,7 @@ public-outreach browser for LSST sky imagery. Three pillars:
 
 | Layer | Tech |
 |-------|------|
-| Framework | Next.js ~14.2 (app router, `[locale]` segment), React 18, TypeScript |
+| Framework | Next.js 16 (app router, `[locale]` segment, built with webpack), React 19, TypeScript |
 | Sky rendering | aladin-lite 3.6.5 (wasm core) — see `aladin-and-hips.md` |
 | Content/config | Craft CMS GraphQL (`api.skyviewer.app`), urql, GraphQL codegen, zod validation (zod 3.25 via its `zod/v4` subpath) — see `data-layer.md` |
 | i18n | next-intl (routing/server) + react-i18next (component strings), en/es/ja |

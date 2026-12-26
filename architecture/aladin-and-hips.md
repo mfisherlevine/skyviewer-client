@@ -12,9 +12,9 @@ verify against the pinned version before assuming it holds for newer releases.
   awaits `A.init`, creates the instance with options merged from
   `fixtures/defaultAladinOptions` + localStorage (`aladin-options`) + CMS
   page config, builds every survey layer through one `createHiPS()` helper,
-  and publishes `{aladin, A}` through `contexts/Aladin.tsx`. **The `layers`
-  prop is mutated** (`reverse()` + `splice()` to pull the base layer) —
-  historical, be careful. The first layer after reversal becomes aladin's
+  and publishes `{aladin, A}` through `contexts/Aladin.tsx`. The `layers`
+  prop is copied and reversed: other components, the destination picker among
+  them, hold the same array. The first layer after reversal becomes aladin's
   base (`survey:` option, passed as a `HiPS` object, not a URL — required so
   the min-order workaround applies to it); the rest go in via
   `setOverlayImageLayer(hips, id)`.
