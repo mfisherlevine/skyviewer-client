@@ -1,5 +1,4 @@
 import { FunctionComponent } from "react";
-import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import AladinTemplate from "@/components/templates/Aladin";
 import EmbeddedExplorer from "@/components/organisms/Embedded";
@@ -12,7 +11,7 @@ const EmbeddedPage: FunctionComponent<RootProps> = async ({ params }) => {
   const data = await getEmbedPage(locale);
 
   if (!data) {
-    notFound();
+    throw new Error("The CMS has no embed page");
   }
 
   const { surveys, fovRange, ...configuredOptions } = data;

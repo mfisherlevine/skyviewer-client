@@ -20,7 +20,7 @@ const TourIntroPage: FunctionComponent<WithSearchParams<TourProps>> = async ({
   const data = await getTour({ slug: tour });
 
   if (!data) {
-    notFound();
+    throw new Error(`The CMS has no introduction for the tour ${tour}`);
   }
 
   return (

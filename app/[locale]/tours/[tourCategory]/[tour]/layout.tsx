@@ -31,7 +31,7 @@ export async function generateMetadata({
   const data = await getTourMetadata({ slug: tour });
 
   if (!data) {
-    notFound();
+    throw new Error(`The CMS has no metadata for the tour ${tour}`);
   }
 
   const { title, thumbnail } = data;

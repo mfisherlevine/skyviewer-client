@@ -1,6 +1,5 @@
 import { FC } from "react";
 import { setRequestLocale } from "next-intl/server";
-import { notFound } from "next/navigation";
 import { getSkySynthPage } from "@/services/api/skysynth";
 import AladinTemplate from "@/components/templates/Aladin";
 import SonificationControls from "@/components/molecules/SonificationControls";
@@ -13,7 +12,7 @@ const SkySynthPage: FC<RootProps> = async ({ params }) => {
   const data = await getSkySynthPage(locale);
 
   if (!data) {
-    notFound();
+    throw new Error("The CMS has no skysynth page");
   }
 
   const { surveys, fovRange, target, ...configuredOptions } = data;

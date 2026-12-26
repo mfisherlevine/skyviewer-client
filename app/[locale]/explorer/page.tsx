@@ -1,5 +1,4 @@
 import { FC } from "react";
-import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { env } from "@/env";
 import AladinTemplate from "@/components/templates/Aladin";
@@ -15,7 +14,7 @@ const ExplorerPage: FC<RootProps> = async ({ params }) => {
   const data = await getExplorerPage(locale);
 
   if (!data) {
-    notFound();
+    throw new Error("The CMS has no explorer page");
   }
 
   const { surveys, fovRange, target, ...configuredOptions } = data;
