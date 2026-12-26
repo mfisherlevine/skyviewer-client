@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { setRequestLocale } from "next-intl/server";
 import { FC, PropsWithChildren } from "react";
 import { assetAlt } from "@/lib/canto/metadata";
 import { getTourMetadata } from "@/services/api/tours";
@@ -20,7 +21,8 @@ export const generateStaticParams = async ({
 export async function generateMetadata({
   params,
 }: TourProps): Promise<Metadata> {
-  const { tour } = await params;
+  const { locale, tour } = await params;
+  setRequestLocale(locale);
   const data = await getTourMetadata({ slug: tour });
 
   if (!data) {
