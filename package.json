@@ -57,7 +57,7 @@
     "**/styles.js": "yarn fix:styled"
   },
   "dependencies": {
-    "@babel/runtime": "7.11.2",
+    "@babel/runtime": "^7.26.10",
     "@floating-ui/react-dom": "^2.1.2",
     "@headlessui/react": "^2.2.3",
     "@react-aria/live-announcer": "^3.4.2",
