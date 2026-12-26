@@ -18,10 +18,6 @@ import { getGlobalData } from "@/services/api/global";
 import PreviewMode from "@/components/organisms/PreviewMode";
 import { GlobalDataProvider } from "@/contexts/GlobalData";
 
-// Next 15 stopped caching fetches by default. CMS answers are kept until
-// /api/revalidate expires them, or every tour view would query the CMS again.
-export const fetchCache = "default-cache";
-
 export const generateStaticParams = () => {
   return languages.map((locale) => {
     return { locale };

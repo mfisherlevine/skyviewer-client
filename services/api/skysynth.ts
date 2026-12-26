@@ -45,16 +45,12 @@ export const getSkySynthPage = async (locale: string) => {
     }
   `);
 
-  const { data, error } = await queryAPI({
+  const { data } = await queryAPI({
     query: Query,
     variables: {
       site: [site],
     },
   });
-
-  if (error) {
-    throw new Error(error.message);
-  }
 
   if (!data || !data.skysynthEntries || !data.skysynthEntries[0]) return;
 

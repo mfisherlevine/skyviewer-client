@@ -1,5 +1,10 @@
-import merge from "lodash/merge";
-import { cacheExchange, createClient, fetchExchange } from "@urql/core";
+import { unstable_cache as cache } from "next/cache";
+import {
+  cacheExchange,
+  createClient,
+  fetchExchange,
+  stringifyDocument,
+} from "@urql/core";
 import type { AnyVariables, DocumentInput, OperationResult } from "@urql/core";
 import { registerUrql } from "@urql/next/rsc";
 import { env } from "@/env";
@@ -14,12 +19,12 @@ interface QueryProps<T, P> {
 
 type APIClient = <Query, Variables extends AnyVariables = AnyVariables>(
   props: QueryProps<Query, Variables>
-) => Promise<OperationResult<Query, Variables>>;
+) => Promise<Pick<OperationResult<Query, Variables>, "data">>;
 
 const queryAPI: APIClient = async ({
   query,
   variables,
-  fetchOptions: inputFetchOptions,
+  fetchOptions,
   previewToken,
 }) => {
   const token = previewToken || (await previewSession().token());
@@ -34,44 +39,41 @@ const queryAPI: APIClient = async ({
     env.NEXT_PUBLIC_API_URL
   );
 
-  const defaultFetchOptions: RequestInit = {
-    cache: "force-cache",
-    next: {
-      revalidate: token ? 0 : undefined,
-    },
-  };
-  const fetchOptions = merge({}, defaultFetchOptions, inputFetchOptions);
-
-  if (typeof fetchOptions.next?.revalidate === "undefined") {
-    delete fetchOptions.cache;
-  }
-
   const makeClient = () => {
     return createClient({
       url,
       exchanges: [cacheExchange, fetchExchange],
-      fetchOptions,
+      fetchOptions: { cache: "no-store" },
     });
   };
 
   const { getClient } = registerUrql(makeClient);
 
-  return await getClient()
-    .query(query, variables)
-    .toPromise()
-    .then((result) => {
-      // https://formidable.com/open-source/urql/docs/basics/errors/
-      if (result.error) {
-        console.warn(result.error.message);
+  // Throws, so that a failed answer fails the page. Taken for missing content,
+  // it would make an empty page or a 404, which Next then keeps.
+  const request = async () => {
+    const { data, error } = await getClient()
+      .query(query, variables)
+      .toPromise();
 
-        // TODO: refresh token & rerun request if expired token error
-        if (result.error.networkError) {
-          process.exitCode = 1;
-        }
-      }
+    if (error) {
+      throw error;
+    }
 
-      return result;
-    });
+    return { data };
+  };
+
+  if (token || fetchOptions?.cache === "no-store") {
+    return request();
+  }
+
+  // fetch's own cache would also keep GraphQL errors, as they come with a 200.
+  // This one keeps what `request` returns, until /api/revalidate expires it.
+  return cache(
+    request,
+    [url, stringifyDocument(query), JSON.stringify(variables)],
+    fetchOptions?.next
+  )();
 };
 
 export default queryAPI;
