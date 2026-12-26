@@ -26,6 +26,11 @@ const nextConfig = {
   },
   headers,
   cacheMaxMemorySize: 0,
+  // these two keep `next dev` from writing an AGENTS.md; CLAUDE.md is ours
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
   compiler: {
     // Enables the styled-components SWC transform
     styledComponents: {
