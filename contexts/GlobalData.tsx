@@ -1,5 +1,13 @@
 "use client";
-import { ReactNode, createContext, useState, useEffect, useContext } from "react";
+import {
+  ReactNode,
+  Suspense,
+  createContext,
+  useCallback,
+  useState,
+  useEffect,
+  useContext,
+} from "react";
 import { useSearchParams } from "next/navigation";
 
 type GlobalDataProviderProps = {
@@ -21,21 +29,27 @@ export function useGlobalDataContext() {
   return context;
 }
 
+// Reading the search params drops everything up to the nearest Suspense from
+// the prerendered HTML, so only this component does it, and it renders nothing.
+function EmbeddedParam({ onEmbedded }: { onEmbedded: () => void }) {
+  const isEmbedded = useSearchParams().get("embedded") === "true";
+
+  useEffect(() => {
+    if (isEmbedded) onEmbedded();
+  }, [isEmbedded, onEmbedded]);
+
+  return null;
+}
+
 function GlobalDataProvider({ children }: GlobalDataProviderProps) {
-  const searchParams = useSearchParams();
-  const [ embedded, setEmbedded ] = useState<boolean>(false);
-  const isEmbedded = searchParams.get("embedded");
-
-  useEffect(() =>{
-    if(embedded !== true) {
-      const setEmbed = (isEmbedded === "true");
-      setEmbedded(setEmbed);
-      }
-
-  }, [isEmbedded]);
+  const [embedded, setEmbedded] = useState<boolean>(false);
+  const onEmbedded = useCallback(() => setEmbedded(true), []);
 
   return (
     <GlobalDataContext.Provider value={{ embedded }}>
+      <Suspense fallback={null}>
+        <EmbeddedParam onEmbedded={onEmbedded} />
+      </Suspense>
       {children}
     </GlobalDataContext.Provider>
   );

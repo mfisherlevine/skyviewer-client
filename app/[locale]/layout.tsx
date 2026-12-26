@@ -1,6 +1,6 @@
 import "@/styles/styles.scss";
 import clsx from "clsx/lite";
-import { FunctionComponent, PropsWithChildren, Suspense } from "react";
+import { FunctionComponent, PropsWithChildren } from "react";
 import { hasLocale } from "next-intl";
 import { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
@@ -76,16 +76,14 @@ const RootLayout: FunctionComponent<PropsWithChildren<RootProps>> = ({
           className={clsx(SourceSansPro.variable, NotoSansJapanese.variable)}
         >
           <I18NextClientProvider locale={locale}>
-            <Suspense fallback={null}>
-              <GlobalDataProvider>
-                <StyledComponentsRegistry>
-                  <SkeletonGlobal>
-                    <PreviewMode />
-                    {children}
-                  </SkeletonGlobal>
-                </StyledComponentsRegistry>
-              </GlobalDataProvider>
-            </Suspense>
+            <GlobalDataProvider>
+              <StyledComponentsRegistry>
+                <SkeletonGlobal>
+                  <PreviewMode />
+                  {children}
+                </SkeletonGlobal>
+              </StyledComponentsRegistry>
+            </GlobalDataProvider>
           </I18NextClientProvider>
           {env.PLAUSIBLE_DOMAIN && (
             <Script
