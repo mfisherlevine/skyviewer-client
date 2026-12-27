@@ -11,7 +11,7 @@ const ToggleImageLayer: FC = () => {
   const [hide, setHide] = useState(false);
   const searchParams = useSearchParams();
   const isDemo = searchParams.get("demo") === "1";
-  const hips = useRef<HiPS>();
+  const hips = useRef<HiPS>(undefined);
   useAladin({
     callbacks: {
       onLoaded: ({ A, aladin }) => {

@@ -7,7 +7,7 @@ type WithSearchParams<T = unknown> = T & {
   /** An object containing the search parameters of the current URL
    * @link https://nextjs.org/docs/app/api-reference/file-conventions/page#searchparams-optional
    */
-  searchParams?: SearchParams;
+  searchParams?: Promise<SearchParams>;
 };
 
 type RootParams = {
@@ -15,12 +15,20 @@ type RootParams = {
 };
 
 interface RootProps {
-  params: RootParams;
+  params: Promise<RootParams>;
+}
+
+type TourCategoryParams = {
+  tourCategory: string;
+};
+
+interface TourCategoryProps {
+  params: Promise<TourCategoryParams & RootParams>;
 }
 
 type TourParams = {
   tour: string;
 };
 interface TourProps {
-  params: TourParams & RootParams;
+  params: Promise<TourParams & TourCategoryParams & RootParams>;
 }

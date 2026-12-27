@@ -6,6 +6,7 @@ import {
   PropsWithChildren,
   ReactNode,
   RefCallback,
+  RefObject,
   useCallback,
   useMemo,
   useRef,
@@ -14,15 +15,20 @@ import {
 import { useLocalStorage, useOnClickOutside } from "usehooks-ts";
 import staticAladinOptions from "@/fixtures/defaultAladinOptions";
 import { clientInitialPosition } from "@/lib/helpers";
-import { forceHiPSMinOrder, tameWheelZoom } from "@/lib/aladin/helpers";
+import {
+  overlayProperties,
+  overrideHiPSProperties,
+  tameWheelZoom,
+} from "@/lib/aladin/helpers";
 import { SurveyLayer } from "@/lib/schema/survey";
 import AladinContext, { defaultValue } from "@/contexts/Aladin";
+import { useGlobalDataContext } from "@/contexts/GlobalData";
 import styles from "./styles.module.css";
 
 // Rubin HiPS only contain tiles for orders 3 and above (plus an order-3 Allsky
-// preview), but their properties files do not declare hips_order_min. Without
-// it, Aladin requests the non-existent order 0-2 tiles once zoomed out far
-// enough and the imagery vanishes; declaring the minimum order makes Aladin
+// preview), but some of their properties files do not declare hips_order_min.
+// Without it, Aladin requests the non-existent order 0-2 tiles once zoomed out
+// far enough and the imagery vanishes; declaring the minimum order makes Aladin
 // fall back to the Allsky preview instead, so the covered sky stays visible at
 // any zoom level.
 const HIPS_MIN_ORDER = 3;
@@ -40,6 +46,7 @@ export interface AladinProps {
   initializeWithParams?: boolean;
   layers: Array<SurveyLayer>;
   debug?: boolean;
+  embedded?: boolean;
 }
 
 export const Aladin: FunctionComponent<PropsWithChildren<AladinProps>> = ({
@@ -51,7 +58,9 @@ export const Aladin: FunctionComponent<PropsWithChildren<AladinProps>> = ({
   layers,
   menu,
   debug = false,
+  embedded,
 }) => {
+  const { embedded: isEmbedded } = useGlobalDataContext();
   const searchParams = useSearchParams();
   const zoomRange = fovRange && [fovRange[0], FULL_SKY_FOV];
   const position = clientInitialPosition({ searchParams, fovRange: zoomRange });
@@ -76,7 +85,7 @@ export const Aladin: FunctionComponent<PropsWithChildren<AladinProps>> = ({
     setFocus(false);
   };
 
-  useOnClickOutside(ref, onBlur);
+  useOnClickOutside(ref as RefObject<HTMLDivElement>, onBlur);
 
   const onMounted = useCallback<RefCallback<HTMLDivElement>>((node) => {
     if (node) {
@@ -93,9 +102,8 @@ export const Aladin: FunctionComponent<PropsWithChildren<AladinProps>> = ({
       import("aladin-lite").then((module) => {
         const global: A = module.default;
 
-        layers.reverse();
-
-        const [base] = layers.splice(0, 1);
+        // a copy: other components are given this same array
+        const [base, ...overlays] = [...layers].reverse();
 
         global.init.then(() => {
           const createHiPS = (
@@ -122,7 +130,10 @@ export const Aladin: FunctionComponent<PropsWithChildren<AladinProps>> = ({
             // preview's uncovered cells are opaque black (no alpha channel),
             // which is invisible against the black sky for the base but would
             // black out everything beneath an overlay.
-            return isBase ? forceHiPSMinOrder(hips, HIPS_MIN_ORDER) : hips;
+            return overrideHiPSProperties(hips, {
+              ...overlayProperties(path),
+              ...(isBase && { hips_order_min: HIPS_MIN_ORDER }),
+            });
           };
 
           const instance = global.aladin(node, {
@@ -145,7 +156,7 @@ export const Aladin: FunctionComponent<PropsWithChildren<AladinProps>> = ({
             instance.setFoVRange(zoomRange[0], zoomRange[1]);
           }
 
-          layers.forEach(({ id, survey }) => {
+          overlays.forEach(({ id, survey }) => {
             const { opacity, showOnLoad, optionalLayer } = survey;
             const hips = createHiPS(survey);
 
@@ -196,24 +207,28 @@ export const Aladin: FunctionComponent<PropsWithChildren<AladinProps>> = ({
           saveOptions: handleSaveOptions,
         };
   }, [isLoading, hasFocus]);
-
   return (
-    <AladinContext.Provider value={value}>
-      {menu}
-      <div className={styles.aladinWrapper}>
-        <div
-          className={styles.aladin}
-          data-loaded={!isLoading}
-          data-allow-interaction={!disableInteraction}
-          ref={onMounted}
-          onFocus={onFocus}
-          onClick={onFocus}
-          onBlur={onBlur}
-          role="presentation"
-        />
-        {children}
-      </div>
-    </AladinContext.Provider>
+    <main
+      className={styles.viewLayout}
+      data-has-menu={!!menu && !embedded && !isEmbedded}
+    >
+      <AladinContext.Provider value={value}>
+        {!embedded && !isEmbedded && menu}
+        <div className={styles.aladinWrapper}>
+          <div
+            className={styles.aladin}
+            data-loaded={!isLoading}
+            data-allow-interaction={!disableInteraction}
+            ref={onMounted}
+            onFocus={onFocus}
+            onClick={onFocus}
+            onBlur={onBlur}
+            role="presentation"
+          />
+          {children}
+        </div>
+      </AladinContext.Provider>
+    </main>
   );
 };
 

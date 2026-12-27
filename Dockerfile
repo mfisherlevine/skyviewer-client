@@ -1,6 +1,11 @@
 # syntax=docker/dockerfile:1.19
 # Rebuild the source code only when needed 
-FROM node:20-alpine AS builder
+FROM node:26.15.1-alpine AS base
+# node's images no longer ship yarn, and corepack would download it again each
+# time the container starts, as the runtime user has no corepack cache
+RUN npm install -g yarn@1.22.22
+
+FROM base AS builder
 WORKDIR /app
 COPY --exclude=.env . /app
 RUN apk add --no-cache libc6-compat git fontconfig
@@ -15,7 +20,7 @@ FROM scratch AS nextjs-copy
 COPY --from=yarn-builder /app/.next /
 
 # Production image, copy all the files and run next
-FROM node:20-alpine AS runner
+FROM base AS runner
 WORKDIR /app
 
 RUN apk add --no-cache fontconfig

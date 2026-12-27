@@ -8,17 +8,15 @@ import { MinimalAssetSchema } from "@/lib/schema/canto";
 const guidedExperiencesSchema = z.array(
   z
     .object({
-      experienceCategory: z
-        .array(
-          z.object({ id: z.string(), slug: z.string(), title: z.string() })
-        )
-        .transform((output) => output[0]),
+      id: z.string(),
+      title: z.string(),
+      tourCategory: z.string(),
       previewImage: z
         .array(MinimalAssetSchema)
         .transform((output) => output[0]),
     })
-    .transform(({ experienceCategory, previewImage }) => {
-      return { ...experienceCategory, previewImage };
+    .transform(({ id, title, tourCategory, previewImage }) => {
+      return { id, title, tourCategory, previewImage };
     })
 );
 
@@ -28,15 +26,13 @@ export const getGuidedExperiences = async () => {
   const Query = graphql(`
     query GuidedExperiencesPage($site: [String]) {
       guidedExperiencesEntries(site: $site) {
-        ... on guidedExperiences_guidedExperiences_Entry {
+        ... on guidedExperiences_Entry {
           title
           guidedExperiences {
-            ... on guidedExperiences_experience_BlockType {
-              experienceCategory {
-                id
-                slug
-                title
-              }
+            ... on experience_Entry {
+              id
+              title
+              tourCategory
               previewImage {
                 ...CantoAssetMinimal
               }
@@ -74,22 +70,23 @@ export const getGuidedExperiences = async () => {
   return { title, experiences };
 };
 
-export const getCount = async (category: string): Promise<number> => {
+export const getCount = async (categorySlug: string): Promise<number> => {
   const site = siteFromLocale(await getLocale());
 
-  const Query = graphql(`
-    query ExperienceCount($site: [String], $section: [String]) {
-      entries(site: $site, section: $section, includeInFeed: true) {
+  const query = graphql(`
+    query TourCount($site: [String], $categorySlug: [QueryArgument]) {
+      entries(site: $site, tourCategory: $categorySlug, includeInFeed: true) {
         id
+        title
       }
     }
   `);
 
   const { data } = await queryAPI({
-    query: Query,
+    query: query,
     variables: {
       site: [site],
-      section: [category],
+      categorySlug: [categorySlug],
     },
   });
 

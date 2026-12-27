@@ -4,13 +4,14 @@ import { getAuthHeaders } from "@/lib/gcs/auth";
 
 export async function GET(
   _req: NextRequest,
-  { params }: { params: { path: string[] } }
+  { params }: { params: Promise<{ path: string[] }> }
 ) {
   if (env.CLOUD_ENV !== "DEV") {
     return new NextResponse(null, { status: 404 });
   }
 
-  const gcsUrl = `https://storage.googleapis.com/${params.path.join("/")}`;
+  const { path } = await params;
+  const gcsUrl = `https://storage.googleapis.com/${path.join("/")}`;
   const headers = await getAuthHeaders(gcsUrl);
   const upstream = await fetch(gcsUrl, { headers });
 

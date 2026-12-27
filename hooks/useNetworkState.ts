@@ -79,7 +79,7 @@ interface NetworkState
 
 /** @link https://usehooks.com/usenetworkstate */
 export default function useNetworkState() {
-  const cache = useRef<NetworkState>();
+  const cache = useRef<NetworkState>(undefined);
 
   const getSnapshot = () => {
     const online = navigator.onLine;

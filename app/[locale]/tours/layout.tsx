@@ -3,8 +3,9 @@ import { FC, PropsWithChildren } from "react";
 import { serverTranslation } from "@/lib/i18n/server";
 
 export async function generateMetadata({
-  params: { locale },
+  params,
 }: RootProps): Promise<Metadata> {
+  const { locale } = await params;
   const { t } = await serverTranslation(locale);
 
   return {

@@ -30,7 +30,7 @@ export const getSkySynthPage = async (locale: string) => {
   const Query = graphql(`
     query SkySynthPage($site: [String]) {
       skysynthEntries(site: $site) {
-        ... on skysynth_skysynth_Entry {
+        ... on skysynth_Entry {
           title
           ra
           dec
@@ -45,16 +45,12 @@ export const getSkySynthPage = async (locale: string) => {
     }
   `);
 
-  const { data, error } = await queryAPI({
+  const { data } = await queryAPI({
     query: Query,
     variables: {
       site: [site],
     },
   });
-
-  if (error) {
-    throw new Error(error.message);
-  }
 
   if (!data || !data.skysynthEntries || !data.skysynthEntries[0]) return;
 

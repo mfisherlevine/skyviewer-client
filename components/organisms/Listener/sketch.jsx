@@ -59,7 +59,7 @@ const Sketch = ({ pixelColor, cardinalSums }) => {
         }
       }
     },
-    [aladin],
+    [aladin]
   );
 
   // Listen for zoom changes which indicates a resize
@@ -84,16 +84,16 @@ const Sketch = ({ pixelColor, cardinalSums }) => {
             audioPromises.push(
               loadAudio(
                 `${instrument}_${i}`,
-                `/sonification/sounds/${instrument}/${i}.mp3`,
-              ),
+                `/sonification/sounds/${instrument}/${i}.mp3`
+              )
             );
           }
         }
         // Load the rubin empty circle and star images
-        p.loadImage("/sonification/rubin-circle-empty.png", (img) => {
+        p.loadImage("/shapes/rubin-circle-empty.png", (img) => {
           emptyCircleRef.current = img;
         });
-        p.loadImage("/sonification/rubin-star.png", (img) => {
+        p.loadImage("/shapes/rubin-star.png", (img) => {
           starRef.current = img;
         });
         // Initialize the walker with p5 instance and aladin
@@ -135,7 +135,7 @@ const Sketch = ({ pixelColor, cardinalSums }) => {
         pointSearcherRef.current.updateAndDrawAnimations();
         // Trigger sounds for points entering the circle
         samplePlayerRef.current.triggerNewNearestNeighbors(
-          pointSearcherRef.current,
+          pointSearcherRef.current
         );
 
         // Draw the empty circle without tint

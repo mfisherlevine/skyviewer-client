@@ -3,7 +3,7 @@
 import previewSession from "@/services/sessions/preview";
 
 async function endPreviewMode() {
-  previewSession().end();
+  await previewSession().end();
 }
 
 export default endPreviewMode;

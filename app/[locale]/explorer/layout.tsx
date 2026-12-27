@@ -4,8 +4,9 @@ import { fallbackLng } from "@/lib/i18n/settings";
 import { getExplorerPage } from "@/services/api/explorer";
 
 export const generateMetadata = async ({
-  params: { locale = fallbackLng },
+  params,
 }: RootProps): Promise<Metadata> => {
+  const { locale = fallbackLng } = await params;
   const data = await getExplorerPage(locale);
 
   return {

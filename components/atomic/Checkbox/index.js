@@ -3,6 +3,7 @@ import classnames from "clsx";
 import PropTypes from "prop-types";
 import { capitalize } from "@/helpers";
 
+/** @param {any} props typed by propTypes, which React 19 types ignore */
 export default function Checkbox({
   label,
   checked,

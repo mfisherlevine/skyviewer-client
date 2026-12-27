@@ -1,20 +1,24 @@
 "use client";
 import { FC } from "react";
-import Share from "../../organisms/Share";
 import Zoom from "../Controls/Zoom";
 import ControlStack from "../Controls/Stack";
 import Orientation from "./Orientation";
 import ToggleGrid from "./ToggleGrid";
-import FullscreenToggle from "./FullscreenToggle";
-import ReturnToInital from "./ReturnToInitial";
+import ContextualActions from "./ContextualActions";
 import Search from "./Search";
 import ViewScale from "./ViewScale";
 import EarthScale from "./EarthScale";
 import AladinOverlay from "@/components/atomic/AladinOverlay";
+import DestinationPicker from "@/components/molecules/DestinationPicker";
 import useAladinKeyboardControls from "@/hooks/useAladinKeyboardControls";
 import styles from "./styles.module.css";
 
-const ExplorerControls: FC = () => {
+interface ExplorerControlsProps {
+  surveys: any;
+  target: string;
+}
+
+const ExplorerControls: FC<ExplorerControlsProps> = ({ surveys, target }) => {
   useAladinKeyboardControls();
 
   return (
@@ -28,15 +32,14 @@ const ExplorerControls: FC = () => {
         </ControlStack>
         <ControlStack className={styles.viewControls} position="top right">
           <Orientation />
-          <ReturnToInital />
+          <DestinationPicker layers={surveys} target={target} />
           <ToggleGrid />
         </ControlStack>
         <ControlStack position="middle right">
           <Zoom />
         </ControlStack>
         <ControlStack position="bottom left">
-          <FullscreenToggle />
-          <Share embed />
+          <ContextualActions showFullscreenAction showShareAction shareEmbed />
           <EarthScale />
         </ControlStack>
       </div>

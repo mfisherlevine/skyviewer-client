@@ -5,19 +5,26 @@ import { setRequestLocale } from "next-intl/server";
 import { AudioPlayerProvider } from "@/contexts/AudioPlayer";
 import TourPage from "@/components/pages/Tour";
 import { getTourInitial, getTourPois } from "@/services/api/tours";
+import { isTourPath } from "@/services/api/tours/paths";
 import { TourProvider } from "@/contexts/Tour";
 import AladinTemplate from "@/components/templates/Aladin";
 import TourTutorial from "@/components/organisms/TourTutorial";
 import AladinMenu from "@/components/organisms/AladinMenu";
 
 const Tour: FunctionComponent<WithSearchParams<TourProps>> = async ({
-  params: { locale, tour },
-  searchParams = {},
+  params,
+  searchParams,
 }) => {
+  const { locale, tourCategory, tour } = await params;
   setRequestLocale(locale);
+
+  if (!(await isTourPath({ locale, tourCategory, tour }))) {
+    notFound();
+  }
+
   const pois = await getTourPois(tour);
 
-  const { poi = "1" } = searchParams;
+  const { poi = "1" } = (await searchParams) ?? {};
   const { data: offset = 0 } = z.coerce
     .number()
     .min(1)

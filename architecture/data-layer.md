@@ -5,19 +5,26 @@
 `services/api/client.ts` exports `queryAPI({query, variables, previewToken?,
 fetchOptions?})`: urql `[cacheExchange, fetchExchange]` registered per-request
 via `@urql/next/rsc`, URL from `NEXT_PUBLIC_API_URL` (+`?token=` when a
-preview token exists). Default `cache: "force-cache"`; with a preview token
-it flips to `next.revalidate = 0`. Errors are only `console.warn`ed (a
-network error sets `process.exitCode = 1` — effectively a build-failure
-signal).
+preview token exists). Any failure throws: network, HTTP or GraphQL errors,
+partial ones included. It has to, because Next keeps a 404 or an empty page made
+from a failed answer. A page view that throws gets a 500, which isn't kept.
+
+Good answers are cached with `unstable_cache` until something revalidates them.
+fetch's own cache would keep GraphQL errors too, as they come with a 200. In
+draft mode nothing is cached. To refresh pages on a timer, set `revalidate` in
+that one call; if the CMS is down at that moment, the old page stays.
+`/api/revalidate` drops the old page at once, so with the CMS down its visitors
+get a 500 until it is back.
 
 One module per page/section under `services/api/`: `explorer.ts`,
 `embed.ts`, `skysynth.ts` (near-identical copy-paste triplet; all collapse
-`fovMin/fovMax → fovRange` and `ra/dec → target` in a local zod transform —
-skysynth hard-`parse`s, the others `safeParse` and `notFound()` silently),
-`tours/` (incl. `paths.ts` for SSG), `guidedExperiences.ts` (has an N+1
+`fovMin/fovMax → fovRange` and `ra/dec → target` in a local zod transform; the
+pages throw without content), `tours/` (incl. `paths.ts`, the list of tours that
+the build makes and all others are refused by), `guidedExperiences.ts` (has an N+1
 `ExperienceCount` query per category), `global/` (`siteInfo_GlobalSet`
 selected by *name string match*). Assets come from Canto DAM
-(`CantoAssetMinimal` fragment), not Craft volumes.
+(`CantoAssetMinimal` fragment), not Craft volumes. `config/redirects.ts` asks for
+the tours by itself, as the build reads it before any app code.
 
 Cache tags (`services/api/tags.ts`: `globals`/`tours`/`surveys`) are only
 attached by globals, tours, and `services/aladin` — **explorer/embed/skysynth
@@ -25,9 +32,9 @@ queries carry no tags**, so CMS edits to them rely on `revalidatePath` alone.
 
 Dead code to not be confused by: `services/api/astroObject.js` +
 `lib/fetch.js` (legacy `graphql-request` path), the `Catalog` fragment +
-`services/api/catalogs/` + `components/organisms/Catalogs` (never queried or
-rendered), and the untyped fragment files (`image.js`, `page.js`,
-`tourCategory.js`).
+the `Catalogs` component in `components/organisms/Catalogs` (never queried or
+rendered; its `utilities.ts` is live, see Tours in `experiences.md`), and the
+untyped fragment files (`image.js`, `tourCategory.js`).
 
 ## GraphQL codegen
 
@@ -36,7 +43,15 @@ rendered), and the untyped fragment files (`image.js`, `page.js`,
 `NEXT_PUBLIC_API_URL`** — no checked-in schema file, so `yarn codegen` needs
 network + a full env (it imports `env.ts`, so even `CRAFT_*` dummies must be
 set). After editing any query string, re-run codegen or the tagged template
-silently degrades to `unknown` typing.
+silently degrades to `unknown` typing. `yarn fix` counts as editing one,
+because prettier reformats the GraphQL inside `graphql(...)` calls and the
+lookup is by exact source text.
+
+The CMS runs **Craft 5** (upstream ported to it in `3252643`). Entry types are
+named `<entryType>_Entry` (`explorer_Entry`, `tour_Entry`) rather than
+`<section>_<entryType>_Entry`, and Matrix blocks became entries
+(`surveys_layer_BlockType` is `layer_Entry`). A query naming a type the schema
+doesn't have fails outright with `Tried to load an unregistered type`.
 
 Fragment masking is generated but unused — results are fed raw into zod, so
 **the zod layer is load-bearing, not defensive**: Craft's `Number` scalar
@@ -87,7 +102,7 @@ imports files that don't exist; `lib/locales.js` is legacy (no `ja`).
 | `gcs/[...path]` | dev-only proxy to `storage.googleapis.com` with a `devstorage.read_only` bearer from ADC (`lib/gcs/auth.ts`, fails open) — for embargoed buckets | `CLOUD_ENV === "DEV"` |
 | `hips/[...path]` | serves a local HiPS mirror from `$HIPS_DATA_DIR/hips/...` (note hardcoded `hips` subdir); immutable cache on hits, `no-store` on 404s | `HIPS_DATA_DIR` set |
 | `preview` | Craft draft-mode entry: validates `?secret` = `CRAFT_SECRET_TOKEN`, resolves the entry via GraphQL and redirects to the *fetched* uri (open-redirect defense), starts draft mode + `previewToken` cookie | secret |
-| `revalidate` | `?uri&secret` → `revalidatePath` for every locale + tag revalidation; always answers 200 even on bad tokens (failures easy to miss) | secret |
+| `revalidate` | `?uri&secret` → `revalidatePath` for every locale (`/en/...` included: Next wants the rewritten path, not the public one) + tag revalidation; always answers 200 even on bad tokens (failures easy to miss) | secret |
 
 Preview mode: every `queryAPI` call then auto-uses the cookie token with
 `revalidate: 0`; `PreviewMode` renders a banner with end/revalidate server

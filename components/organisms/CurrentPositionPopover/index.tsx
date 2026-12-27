@@ -1,5 +1,5 @@
 "use client";
-import { FC, MouseEventHandler, useState } from "react";
+import { FC, MouseEventHandler, RefObject, useState } from "react";
 import {
   autoPlacement,
   autoUpdate,
@@ -96,7 +96,7 @@ const CurrentPositionPopover: FC = () => {
 
   useAladinContextMenu({ onOpen: openContextMenu, onClose: closeContextMenu });
 
-  useOnClickOutside(floating, closeContextMenu);
+  useOnClickOutside(floating as RefObject<HTMLElement>, closeContextMenu);
 
   const handleCopyLink: MouseEventHandler = async () => {
     const { origin, pathname } = window.location;

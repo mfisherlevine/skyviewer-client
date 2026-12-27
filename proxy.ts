@@ -3,7 +3,7 @@ import { routing } from "@/lib/i18n/routing";
 
 export default createMiddleware(routing);
 
-// only applies this middleware to files in the app directory
+// only applies this proxy to files in the app directory
 export const config = {
   matcher: "/((?!api|static|.*\\..*|_next).*)",
 };

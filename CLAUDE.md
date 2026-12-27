@@ -12,7 +12,8 @@ starting work, and the rest of `architecture/` for how the app actually works.
 
 ## Commands
 
-Yarn classic (v1) via Node 20. The husky hooks (`commit-msg`, `pre-push`)
+Yarn classic (v1) via Node 26 (`.node-version`; Node 25 and later ship
+without corepack, so install yarn yourself). The husky hooks (`commit-msg`, `pre-push`)
 invoke `yarn`, so it must be on `PATH` to commit (`npx yarn@1.22.22` shims
 fine).
 
@@ -20,7 +21,7 @@ fine).
 yarn install --frozen-lockfile
 yarn dev                # Next dev server on :3000 (needs env — see below)
 yarn test               # vitest (small suite: lib/utilities only)
-yarn lint / yarn fix    # prettier + eslint + stylelint
+yarn lint / yarn fix    # prettier + eslint + stylelint; after fix, run yarn codegen
 yarn static:build       # production build (what the Dockerfile runs)
 ```
 
@@ -63,19 +64,29 @@ are recoverable from the deployed site's JS chunks if lost.
 - **aladin-lite quirks are the heart of this codebase.** Read
   `architecture/aladin-and-hips.md` before touching anything in
   `components/organisms/Aladin`, `lib/aladin/`, or zoom/tile behavior. The
-  short version: the Rubin HiPS have no order 0–2 tiles and their `properties`
-  files omit `hips_order_min`; aladin loads tiles via `HtmlImageElement` (not
+  short version: the Rubin HiPS have no order 0–2 tiles, and some of their
+  `properties` files omit `hips_order_min` or share a `creator_did`; aladin loads tiles via `HtmlImageElement` (not
   fetch); the Allsky previews have no alpha channel; and several aladin
   options get silently clobbered by its properties parser.
-- The CMS schema can be ahead of or behind this code — unknown GraphQL fields
-  log warnings at request time (e.g. `faqMenuContent`) but don't fail the
-  page.
+- The CMS schema can be ahead of or behind this code. Any error in a CMS answer
+  fails the page, or the build, on purpose (`services/api/client.ts`).
+  `Tried to load an unregistered type` in the logs means the CMS has moved and
+  upstream has a query port to merge.
+- **Client components must not change the arrays and objects they are given.**
+  React 19 hands the same object to every client component that a server
+  component passes it to.
 - aladin behavior is testable without the dev server: `npm pack
   aladin-lite@3.6.5`, a small HTML page importing `dist/aladin.js`, and
   headless Chrome (`--headless=new`, do **not** pass `--disable-gpu` on macOS
   — it kills WebGL2). Production HiPS serve `Access-Control-Allow-Origin: *`.
-- `next build` prerenders tour pages, so builds need network access to the
-  CMS.
+- `next build` prerenders every page but each tour's `/tour`, which asks the CMS
+  on its first view, so builds need network access to the CMS. The answers are
+  kept until `/api/revalidate` expires them, or until the next build where that
+  route is blocked. A tour added to the CMS always needs a build.
+- The build fails if the CMS has nothing for a page, or no content for a tour
+  that it lists. The error names the page or the tour.
+- Build with webpack (`next build --webpack`, as the scripts do). Turbopack,
+  Next 16's default, rejects some of the CSS and imports.
 
 ## Architecture docs
 

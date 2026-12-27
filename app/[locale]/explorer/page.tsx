@@ -1,5 +1,4 @@
 import { FC } from "react";
-import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { env } from "@/env";
 import AladinTemplate from "@/components/templates/Aladin";
@@ -9,15 +8,16 @@ import CurrentPositionPopover from "@/components/organisms/CurrentPositionPopove
 import AladinMenu from "@/components/organisms/AladinMenu";
 import DisplayMenu from "@/components/organisms/AladinMenu/Display";
 
-const ExplorerPage: FC<RootProps> = async ({ params: { locale } }) => {
+const ExplorerPage: FC<RootProps> = async ({ params }) => {
+  const { locale } = await params;
   setRequestLocale(locale);
   const data = await getExplorerPage(locale);
 
   if (!data) {
-    notFound();
+    throw new Error("The CMS has no explorer page");
   }
 
-  const { surveys, fovRange, ...configuredOptions } = data;
+  const { surveys, fovRange, target, ...configuredOptions } = data;
 
   const properties = surveys.map(({ survey }) => {
     const absolute = survey.path.startsWith("http")
@@ -37,10 +37,10 @@ const ExplorerPage: FC<RootProps> = async ({ params: { locale } }) => {
       }
       fovRange={fovRange}
       layers={surveys}
-      options={configuredOptions}
+      options={{ ...configuredOptions, target }}
       initializeWithParams
     >
-      <Controls />
+      <Controls surveys={surveys} target={target} />
       <CurrentPositionPopover />
     </AladinTemplate>
   );

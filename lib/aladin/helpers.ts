@@ -40,16 +40,28 @@ export const bindAladinEvents = (
   });
 };
 
-export const forceHiPSMinOrder = (hips: HiPS, minOrder: number): HiPS => {
-  // Aladin overwrites the `minOrder` construction option with the value parsed
-  // from the survey's properties file, falling back to 0 when the file omits
-  // hips_order_min. Injecting the key into the properties before they are
-  // parsed is the only way to make a user-supplied minimum order stick.
+export const overrideHiPSProperties = (
+  hips: HiPS,
+  overrides: Record<string, unknown>
+): HiPS => {
+  // Aladin takes these from the survey's properties file over whatever it was
+  // constructed with, so they have to be changed before it parses the file.
   const parseProperties = hips._parseProperties.bind(hips);
   hips._parseProperties = (properties = {}) =>
-    parseProperties({ hips_order_min: minOrder, ...properties });
+    parseProperties({ ...properties, ...overrides });
 
   return hips;
+};
+
+/**
+ * The properties of a survey drawn over another one:
+ * - Aladin caches surveys by creator_did, and some of Rubin's have the same
+ *   one. The second to load would take on the first one's coverage and tiles.
+ * - The Allsky preview has no alpha channel. An overlay that falls back to it,
+ *   as it does with a minimum order of 3, blacks out everything beneath.
+ */
+export const overlayProperties = (path: string) => {
+  return { creator_did: path, hips_order_min: 0 };
 };
 
 // One full notch of a discrete mouse wheel, in deltaY units, for pixel-based
